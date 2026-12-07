@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>勉強に使うページ</title>
+<style>
+/* 文字：BIZ UDPゴシック（SIL Open Font License 1.1。fonts/OFL.txt）
+   常用漢字・かな・英数字などに絞ったもの。入っていない字は、端末の文字で表示される */
+@font-face{font-family:"BIZ UDPGothic Web";font-weight:400;font-display:swap;src:url("fonts/BIZUDPGothic-Regular.woff2") format("woff2")}
+@font-face{font-family:"BIZ UDPGothic Web";font-weight:700;font-display:swap;src:url("fonts/BIZUDPGothic-Bold.woff2") format("woff2")}
+
+/* 色・寸法はデジタル庁デザインシステムの値をもとにしている
+   アクセントは緑（Green-800）の1色だけ。フォーカスの黄と黒はデザインシステムで決められた目印 */
+:root{
+  --text:#1a1a1a;        /* Solid Gray 900 */
+  --text-sub:#4d4d4d;    /* Solid Gray 700 */
+  --border:#949494;      /* Solid Gray 420（背景との差 3:1 以上） */
+  --line:#cccccc;        /* Solid Gray 200 */
+  --accent:#197a4b;      /* Green 800（白との差 5.6:1） */
+  --accent-hover:#115a36;/* Green 900 */
+  --accent-bg:#e6f5ec;   /* Green 50 */
+  --accent-bg-active:#c2e5d1; /* Green 100 */
+  --focus:#ffd43d;       /* Yellow 300 */
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--text);
+  font-family:"BIZ UDPGothic Web","BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:16px;line-height:1.7;letter-spacing:.02em}
+.wrap{max-width:680px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:28px;line-height:1.5;font-weight:700;margin:0 0 8px}
+.lead{margin:0 0 40px;color:var(--text-sub)}
+h2{font-size:22px;line-height:1.5;font-weight:700;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+
+/* 1つ1つのリソース：全体が1つの大きなボタン */
+.item{display:flex;align-items:center;gap:16px;min-height:72px;padding:16px 16px 16px 20px;
+  border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);text-decoration:none}
+.item .body{flex:1;min-width:0}
+.item .name{display:block;font-size:20px;line-height:1.5;font-weight:700;color:var(--accent);
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.item .desc{display:block;margin-top:4px}
+.item .kind{display:inline-block;margin-top:8px;padding:0 8px;border:1px solid var(--border);border-radius:4px;color:var(--text-sub)}
+.item svg{flex:none;width:24px;height:24px;color:var(--accent)}
+.item:hover{background:var(--accent-bg);border-color:var(--accent)}
+.item:hover .name{color:var(--accent-hover);text-decoration-thickness:3px}
+.item:active{background:var(--accent-bg-active)}
+.item:focus-visible{outline:4px solid #000;outline-offset:2px;box-shadow:0 0 0 2px var(--focus)}
+
+.note{margin:40px 0 0;padding:16px 20px;border:1px solid var(--line);border-radius:8px}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--text-sub)}
+rt{font-size:.6em;letter-spacing:0}
+
+@media (min-width:768px){
+  .wrap{padding:64px 32px 96px}
+  h1{font-size:32px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <h1>勉強に使うページ</h1>
+    <p class="lead">使いたいものをおすと開きます。</p>
+    <div id="list"><p>読みこみ中…</p></div>
+  </main>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+/* 一覧の中身は resources.json にある。ここは表示するだけ */
+const KIND = {game: "ゲーム", print: "プリント（PDF）", page: "ページ"};
+const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// 文字をそのまま表示できる形にし、{漢字|かんじ} をふりがなにする
+function text(s) {
+  return String(s ?? "")
+    .replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]))
+    .replace(/\{([^{}|]+)\|([^{}]+)\}/g, "<ruby>$1<rp>(</rp><rt>$2</rt><rp>)</rp></ruby>");
+}
+// 日付 2026-12-07 → 2026年12月7日
+function day(s) {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s || "");
+  return m ? `${m[1]}年${+m[2]}月${+m[3]}日` : "";
+}
+
+function show(data) {
+  const sections = (data.sections || []).filter(s => (s.items || []).length);
+  if (!sections.length) { document.getElementById("list").innerHTML = "<p>まだありません。</p>"; return; }
+  document.getElementById("list").innerHTML = sections.map(s => `
+    <section>
+      <h2>${text(s.name)}</h2>
+      <ul>${s.items.map(it => {
+        const kind = KIND[it.kind] || "";
+        const size = it.size ? `　${text(it.size)}` : "";
+        return `<li><a class="item" href="${encodeURI(it.url)}">
+          <span class="body">
+            <span class="name">${text(it.title)}</span>
+            ${it.desc ? `<span class="desc">${text(it.desc)}</span>` : ""}
+            ${kind ? `<span class="kind">${kind}${size}</span>` : ""}
+          </span>${ARROW}</a></li>`;
+      }).join("")}</ul>
+    </section>`).join("") +
+    (sections.some(s => s.items.some(it => it.kind === "print"))
+      ? `<p class="note">プリントは、家で<ruby>印刷<rp>(</rp><rt>いんさつ</rt><rp>)</rp></ruby>して使えます。</p>` : "");
+  const d = day(data.updated);
+  if (d) document.getElementById("foot").innerHTML = `<ruby>更新<rp>(</rp><rt>こうしん</rt><rp>)</rp></ruby>した日：${d}`;
+}
+
+fetch("resources.json", {cache: "no-cache"})
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(show)
+  .catch(() => {
+    document.getElementById("list").innerHTML = "<p>読みこめませんでした。時間をおいて、もう一度開いてください。</p>";
+  });
+</script>
+</body>
+</html>

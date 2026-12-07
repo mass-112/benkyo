@@ -1,0 +1,16 @@
+{
+  "updated": "2026-12-07",
+  "sections": [
+    {
+      "name": "歴史",
+      "items": [
+        {
+          "title": "歴史人物ゲーム",
+          "desc": "人物を覚えるゲーム。時代をえらんで遊べる",
+          "kind": "game",
+          "url": "rekishi-game/"
+        }
+      ]
+    }
+  ]
+}
