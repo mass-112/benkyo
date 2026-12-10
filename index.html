@@ -49,6 +49,30 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .item:active{background:var(--accent-bg-active)}
 .item:focus-visible{outline:4px solid #000;outline-offset:2px;box-shadow:0 0 0 2px var(--focus)}
 
+/* 今日の名言：枠は1つ。色は緑の1色だけ、ほかは白・灰・黒 */
+#meigen{margin:0 0 40px}
+#meigen[hidden]{display:none}
+.mg{padding:20px;border:1px solid var(--border);border-radius:8px;background:#fff}
+.mg h2{margin:0 0 12px;padding:0;border:0;font-size:18px;color:var(--accent)}
+.mg-date{margin-left:8px;font-size:16px;font-weight:400;color:var(--text-sub)}
+.mg-quote{margin:0;font-size:20px;line-height:1.8;font-weight:700;white-space:pre-line;overflow-wrap:anywhere}
+.mg-btn{display:inline-flex;align-items:center;min-height:48px;margin-top:16px;padding:8px 20px;border:1px solid var(--accent);border-radius:8px;
+  background:#fff;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.mg-btn:hover{background:var(--accent-bg);color:var(--accent-hover)}
+.mg-btn:active{background:var(--accent-bg-active)}
+.mg-btn:focus-visible,.mg a:focus-visible{outline:4px solid #000;outline-offset:2px;box-shadow:0 0 0 2px var(--focus)}
+.mg-more{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.mg-more[hidden]{display:none}
+.mg-more h3{margin:0 0 4px;font-size:16px;color:var(--text-sub)}
+.mg-more p{margin:0 0 16px;overflow-wrap:anywhere}
+.mg-fig{margin:0 0 16px}
+.mg-fig img{display:block;max-width:100%;max-height:320px;height:auto;border:1px solid var(--line);border-radius:4px}
+.mg-fig figcaption{margin-top:4px;font-size:14px;line-height:1.5;color:var(--text-sub);overflow-wrap:anywhere}
+.mg-fig figcaption a{color:inherit}
+.mg-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.mg a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.mg a:hover{color:var(--accent-hover)}
+
 .note{margin:40px 0 0;padding:16px 20px;border:1px solid var(--line);border-radius:8px}
 footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--text-sub)}
 rt{font-size:.6em;letter-spacing:0}
@@ -64,6 +88,7 @@ rt{font-size:.6em;letter-spacing:0}
   <main>
     <h1>勉強に使うページ</h1>
     <p class="lead">使いたいものをおすと開きます。</p>
+    <section id="meigen" class="mg-wrap" hidden aria-labelledby="mg-title"></section>
     <div id="list"><p>読みこみ中…</p></div>
   </main>
   <footer id="foot"></footer>
@@ -115,6 +140,47 @@ fetch("resources.json", {cache: "no-cache"})
   .catch(() => {
     document.getElementById("list").innerHTML = "<p>読みこめませんでした。時間をおいて、もう一度開いてください。</p>";
   });
+/* 今日の名言：meigen.json から、日本時間の今日の分を出す。データがない日・読めない時は何も出さない */
+function todayJST() {
+  const p = new Intl.DateTimeFormat("en-US", {timeZone: "Asia/Tokyo", month: "numeric", day: "numeric"}).formatToParts(new Date());
+  const get = t => p.find(x => x.type === t).value;
+  return {m: +get("month"), d: +get("day")};
+}
+function showMeigen(data) {
+  const t = todayJST();
+  const it = data && data.items && data.items[`${t.m}/${t.d}`];
+  if (!it || !it.quote) return;
+  const arts = it.articles || [];
+  const withImg = arts.find(a => a.image && a.image.url);          // 「表示する」が TRUE の画像だけが入っている
+  const img = withImg && withImg.image;
+  const links = arts.filter(a => a.title).map(a =>
+    `<li><a href="https://ja.wikipedia.org/wiki/${encodeURIComponent(a.title.replace(/ /g, "_"))}" target="_blank" rel="noopener noreferrer">ウィキペディア「${text(a.title)}」（新しいタブで開きます）</a></li>`).join("");
+  const credit = img ? `<figcaption>写真：${text(img.author || "作者不明")}　${img.licenseUrl
+      ? `<a href="${text(img.licenseUrl)}" target="_blank" rel="noopener noreferrer">${text(img.license)}</a>` : text(img.license)}　出典：ウィキペディア</figcaption>` : "";
+  const box = document.getElementById("meigen");
+  box.innerHTML = `<div class="mg">
+    <h2 id="mg-title">今日の名言<span class="mg-date">${t.m}月${t.d}日</span></h2>
+    <p class="mg-quote">${text(it.quote)}</p>
+    <button type="button" class="mg-btn" aria-expanded="false" aria-controls="mg-more">くわしく見る</button>
+    <div class="mg-more" id="mg-more" hidden>
+      ${it.event ? `<h3>この日のできごと</h3><p>${text(it.event)}</p>` : ""}
+      ${it.description ? `<h3>説明</h3><p>${text(it.description)}</p>` : ""}
+      ${img ? `<figure class="mg-fig"><img src="${text(img.url)}" alt="" loading="lazy" referrerpolicy="no-referrer">${credit}</figure>` : ""}
+      ${links ? `<ul class="mg-links">${links}</ul>` : ""}
+    </div></div>`;
+  const btn = box.querySelector(".mg-btn"), more = box.querySelector(".mg-more");
+  btn.addEventListener("click", () => {
+    const open = more.hidden;
+    more.hidden = !open;
+    btn.setAttribute("aria-expanded", open);
+    btn.textContent = open ? "とじる" : "くわしく見る";
+  });
+  box.hidden = false;
+}
+fetch("meigen.json", {cache: "no-cache"})
+  .then(r => r.ok ? r.json() : null)
+  .then(showMeigen)
+  .catch(() => {});
 </script>
 </body>
 </html>
