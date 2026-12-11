@@ -15,6 +15,12 @@
           "desc": "赤字の用語をかくして、入力・タップで覚える",
           "kind": "game",
           "url": "saijuyo18/"
+        },
+        {
+          "title": "学習プリント",
+          "desc": "歴史のプリントを見る・ダウンロードする",
+          "kind": "page",
+          "url": "prints/?s=rekishi"
         }
       ]
     },

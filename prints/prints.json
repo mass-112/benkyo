@@ -2,12 +2,29 @@
   "chiri": {
     "name": "地理",
     "items": [
-      {"title": "島・港", "file": "chiri/shima-minato.pdf", "download": "島・港.pdf", "pages": 2},
-      {"title": "工業地域", "file": "chiri/kogyo-chiiki.pdf", "download": "工業地域.pdf", "pages": 2}
+      {
+        "title": "島・港",
+        "file": "chiri/shima-minato.pdf",
+        "download": "島・港.pdf",
+        "pages": 2
+      },
+      {
+        "title": "工業地域",
+        "file": "chiri/kogyo-chiiki.pdf",
+        "download": "工業地域.pdf",
+        "pages": 2
+      }
     ]
   },
   "rekishi": {
     "name": "歴史",
-    "items": []
+    "items": [
+      {
+        "title": "日本史　代表的な為政者 年表",
+        "file": "rekishi/nenpyo-iseisha.pdf",
+        "download": "日本史_代表的な為政者年表.pdf",
+        "pages": 3
+      }
+    ]
   }
 }
