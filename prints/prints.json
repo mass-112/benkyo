@@ -1,0 +1,13 @@
+{
+  "chiri": {
+    "name": "地理",
+    "items": [
+      {"title": "島・港", "file": "chiri/shima-minato.pdf", "download": "島・港.pdf", "pages": 2},
+      {"title": "工業地域", "file": "chiri/kogyo-chiiki.pdf", "download": "工業地域.pdf", "pages": 2}
+    ]
+  },
+  "rekishi": {
+    "name": "歴史",
+    "items": []
+  }
+}

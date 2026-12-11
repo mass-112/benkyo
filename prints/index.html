@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>学習プリント</title>
+<style>
+@font-face{font-family:"BIZ UDPGothic Web";font-weight:400;font-display:swap;src:url("../fonts/BIZUDPGothic-Regular.woff2") format("woff2")}
+@font-face{font-family:"BIZ UDPGothic Web";font-weight:700;font-display:swap;src:url("../fonts/BIZUDPGothic-Bold.woff2") format("woff2")}
+:root{--text:#1a1a1a;--text-sub:#4d4d4d;--border:#949494;--line:#ccc;--accent:#197a4b;--accent-hover:#115a36;--accent-bg:#e6f5ec;--focus:#ffd43d}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--text);font-family:"BIZ UDPGothic Web","BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:16px;line-height:1.7;letter-spacing:.02em}
+.wrap{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+a{color:var(--accent)}
+.back{display:inline-block;margin-bottom:8px}
+h1{font-size:28px;line-height:1.5;margin:0 0 4px}
+.lead{margin:0 0 24px;color:var(--text-sub)}
+ul{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:12px}
+.file{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--border);border-radius:8px}
+.file.on{border-color:var(--accent);background:var(--accent-bg)}
+.file .name{flex:1;min-width:8em;font-size:20px;font-weight:700}
+.file .meta{display:block;font-size:14px;font-weight:400;color:var(--text-sub)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:6px 18px;border:1px solid var(--accent);border-radius:8px;background:#fff;color:var(--accent);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--accent-bg);color:var(--accent-hover)}
+.btn.main{background:var(--accent);color:#fff}
+.btn.main:hover{background:var(--accent-hover);color:#fff}
+.btn:focus-visible,a:focus-visible{outline:4px solid #000;outline-offset:2px;box-shadow:0 0 0 2px var(--focus)}
+#prev{border:1px solid var(--border);border-radius:8px;padding:12px;scroll-margin-top:12px}
+#prev[hidden]{display:none}
+#prev h2{font-size:20px;margin:0 0 8px}
+.pbtns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+iframe{display:block;width:100%;height:80vh;min-height:480px;border:1px solid var(--line);border-radius:4px;background:#f2f2f2}
+.note{font-size:14px;color:var(--text-sub);margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 一覧にもどる</a>
+  <h1 id="ttl">学習プリント</h1>
+  <p class="lead" id="lead">見たいプリントの「見る」をおすと、下にプレビューが出ます。</p>
+  <ul id="list"><li>読みこみ中…</li></ul>
+  <section id="prev" hidden aria-live="polite">
+    <h2 id="ptitle"></h2>
+    <div class="pbtns">
+      <a class="btn main" id="dl" href="#" download>ダウンロード</a>
+      <a class="btn" id="tab" href="#" target="_blank" rel="noopener">新しいタブで開く</a>
+    </div>
+    <iframe id="frame" title="プリントのプレビュー"></iframe>
+    <p class="note">スマホなどで1ページ目しか出ないときは、「新しいタブで開く」を使ってください。</p>
+  </section>
+</div>
+<script>
+const subj = new URLSearchParams(location.search).get("s") || "chiri";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+fetch("prints.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(data => {
+  const g = data[subj];
+  if (!g) throw 0;
+  document.title = g.name + " 学習プリント";
+  document.getElementById("ttl").textContent = g.name + "　学習プリント";
+  const list = document.getElementById("list");
+  if (!g.items.length) { list.innerHTML = "<li>まだプリントがありません。</li>"; return; }
+  list.innerHTML = g.items.map((it, i) => `<li class="file" id="f${i}">
+      <span class="name">${esc(it.title)}<span class="meta">PDF　${it.pages ? it.pages + "ページ" : ""}</span></span>
+      <button class="btn" type="button" data-i="${i}">見る</button>
+      <a class="btn" href="${encodeURI(it.file)}" download="${esc(it.download || "")}">ダウンロード</a></li>`).join("");
+  list.addEventListener("click", e => {
+    const b = e.target.closest("button[data-i]"); if (!b) return;
+    const it = g.items[+b.dataset.i], url = encodeURI(it.file);
+    document.querySelectorAll(".file").forEach(x => x.classList.remove("on"));
+    document.getElementById("f" + b.dataset.i).classList.add("on");
+    document.getElementById("ptitle").textContent = it.title;
+    document.getElementById("frame").src = url + "#toolbar=1&view=FitH";
+    const dl = document.getElementById("dl"); dl.href = url; dl.setAttribute("download", it.download || "");
+    document.getElementById("tab").href = url;
+    const p = document.getElementById("prev"); p.hidden = false; p.scrollIntoView({behavior: "smooth", block: "start"});
+  });
+}).catch(() => { document.getElementById("list").innerHTML = "<li>読みこめませんでした。時間をおいて、もう一度開いてください。</li>"; });
+</script>
+</body>
+</html>
