@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>勉強に使うページ</title>
+<title>小学校社会勉強プラットフォーム</title>
 <style>
 /* 文字：BIZ UDPゴシック（SIL Open Font License 1.1。fonts/OFL.txt）
    常用漢字・かな・英数字などに絞ったもの。入っていない字は、端末の文字で表示される */
@@ -49,6 +49,10 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .item:active{background:var(--accent-bg-active)}
 .item:focus-visible{outline:4px solid #000;outline-offset:2px;box-shadow:0 0 0 2px var(--focus)}
 
+.contact{margin-top:56px}
+.contact iframe{display:block;width:100%;height:760px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.contact .ct-alt{margin:12px 0 0}
+.contact a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 /* 今日の名言：枠は1つ。色は緑の1色だけ、ほかは白・灰・黒 */
 #meigen{margin:0 0 40px}
 #meigen[hidden]{display:none}
@@ -90,10 +94,16 @@ rt{font-size:.6em;letter-spacing:0}
 <body>
 <div class="wrap">
   <main>
-    <h1>勉強に使うページ</h1>
+    <h1>小学校社会勉強プラットフォーム</h1>
     <p class="lead">使いたいものをおすと開きます。</p>
     <section id="meigen" class="mg-wrap" hidden aria-labelledby="mg-title"></section>
     <div id="list"><p>読みこみ中…</p></div>
+    <section class="contact" aria-labelledby="ct-title">
+      <h2 id="ct-title">お問い合わせ</h2>
+      <p>ご意見・ご要望・まちがいの連絡は、下のフォームから送れます。</p>
+      <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSf-X8rGRtlAz3l_pJ9U_UHIjfp--6BKJ94fB16nitJo3DYPPg/viewform?embedded=true" title="お問い合わせフォーム" loading="lazy">読み込んでいます…</iframe>
+      <p class="ct-alt"><a href="https://docs.google.com/forms/d/e/1FAIpQLSf-X8rGRtlAz3l_pJ9U_UHIjfp--6BKJ94fB16nitJo3DYPPg/viewform" target="_blank" rel="noopener">フォームが表示されないときは、こちらから開く（新しいタブ）</a></p>
+    </section>
   </main>
   <footer id="foot"></footer>
 </div>
