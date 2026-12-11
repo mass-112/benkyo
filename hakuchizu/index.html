@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>都道府県 白地図</title>
+<style>
+@font-face{font-family:"BIZ UDPGothic Web";font-weight:400;font-display:swap;src:url("../fonts/BIZUDPGothic-Regular.woff2") format("woff2")}
+@font-face{font-family:"BIZ UDPGothic Web";font-weight:700;font-display:swap;src:url("../fonts/BIZUDPGothic-Bold.woff2") format("woff2")}
+:root{--pol:#ffd9e6;--pol-line:#e0558a;--pol-dk:#a3174f;--dip:#d6edfc;--dip-line:#3d9ad6;--dip-dk:#12609a;--cul:#fff5bf;--cul-line:#d4b000;--cul-dk:#7a6400;
+ --ink:#222;--sub:#666;--line:#ccc;--ok:#17784a;--ng:#c52a2a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fff;line-height:1.7;font-family:"BIZ UDPGothic Web","BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 64px}
+h1{font-size:22px;margin:8px 0 4px;line-height:1.4}
+h1 .b1{color:var(--pol-line)}h1 .b2{color:var(--dip-line)}h1 .b3{color:#b39500}
+.lead{color:var(--sub);margin:0 0 20px;font-size:15px}
+.back{display:inline-block;margin-bottom:8px;color:var(--ink);font-size:14px}
+fieldset{border:2px solid var(--line);border-radius:10px;margin:0 0 16px;padding:10px 14px 12px}
+legend{font-weight:700;padding:0 6px}
+.opt{display:block;margin:6px 0;padding:10px 12px;border:2px solid var(--line);border-radius:8px;cursor:pointer;min-height:48px}
+.opt input{margin-right:8px;transform:scale(1.3)}
+.opt small{display:block;color:var(--sub);margin-left:28px}
+.opt:has(input:checked){border-color:var(--pol-line);background:var(--pol)}
+.f2 .opt:has(input:checked){border-color:var(--dip-line);background:var(--dip)}
+.f3 .opt:has(input:checked){border-color:var(--cul-line);background:var(--cul)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 22px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn.go{background:var(--pol);border-color:var(--pol-line);color:var(--pol-dk);font-size:18px;min-height:56px;width:100%}
+.btn.next{background:var(--dip);border-color:var(--dip-line);color:var(--dip-dk)}
+.btn.end{background:var(--cul);border-color:var(--cul-line);color:var(--cul-dk)}
+.hide{display:none!important}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--line);padding:8px 0;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .stat{font-weight:700;font-size:17px}.bar .stat span{display:inline-block;min-width:3.2em}.bar .sp{flex:1}.bar .btn{min-height:44px;padding:4px 16px}
+.qhead{font-size:14px;color:var(--sub);margin:0 0 4px}
+.q{font-size:20px;font-weight:700;margin:0 0 8px}
+.mapbox{border:2px solid var(--ink);border-radius:14px;background:#fff;padding:6px}
+svg.map{display:block;width:100%;height:auto;max-height:62vh}
+svg.map.view{max-height:none}
+svg.map path{fill:#e6e6e6;stroke:#6b6b6b;stroke-width:.6;stroke-linejoin:round}
+svg.map path.hit{fill:#ff9fc2;stroke:#a3174f;stroke-width:1.2}
+svg.map path.tgt{fill:#ff9fc2;stroke:#a3174f;stroke-width:1.2}
+svg.map path.sel{fill:#ffe45c}
+svg.map .cap{fill:#d01c1c;stroke:#fff;stroke-width:1}
+svg.map .cap.t{fill:#d01c1c;stroke:#fff;stroke-width:1.5}
+svg.map text{font-family:inherit;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:2.2px;stroke-linejoin:round;fill:#222}
+svg.map .frame{fill:none;stroke:#888;stroke-width:.8}
+.ans{margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ans input{flex:1;min-width:10em;font:inherit;font-size:22px;padding:6px 10px;min-height:52px;border:2px dashed #555;border-radius:8px;text-align:center}
+.ans input:focus{outline:3px solid #222;outline-offset:1px;border-style:solid}
+.ans input.ok{border:2px solid var(--ok);color:var(--ok);background:#eaf7ef;font-weight:700}
+.ans input.ng{border:2px solid var(--ng);color:var(--ng);background:#fdeeee;text-decoration:line-through}
+.reveal{margin:10px 0 0;padding:10px 14px;border:2px solid var(--ng);border-radius:10px;background:#fff;font-size:22px;font-weight:700;color:var(--ng);text-align:center}
+.reveal.ok{border-color:var(--ok);color:var(--ok);background:#eaf7ef}
+.tapans{margin:12px 0 0;width:100%;min-height:64px;font:inherit;font-size:22px;font-weight:700;border:2px dashed #555;border-radius:10px;background:#fff;color:#999;cursor:pointer}
+.tapans.open{border:2px solid var(--ok);color:var(--ok);background:#eaf7ef}
+.nav{display:flex;gap:10px;margin-top:12px}.nav .btn{flex:1}
+.info{margin:10px 0;padding:10px 14px;border:2px solid var(--dip-line);border-radius:10px;background:var(--dip);font-weight:700;min-height:48px}
+table.list{width:100%;border-collapse:collapse;margin-top:14px;font-size:16px}
+table.list th{background:var(--cul);border:2px solid var(--cul-line);padding:4px}
+table.list td{border:2px solid var(--line);padding:4px 8px}
+table.list td:first-child{font-weight:700;background:#fafafa}
+.result{text-align:center}
+.banner{font-size:34px;font-weight:700;margin:12px 0 4px;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+.banner span:nth-child(1){color:var(--pol-line)}.banner span:nth-child(2){color:var(--dip-line)}.banner span:nth-child(3){color:#c9a400}
+@keyframes pop{0%{transform:scale(.2) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.big{font-size:20px;font-weight:700;margin:4px 0}.big em{font-style:normal;font-size:44px;color:var(--pol-dk)}
+table.rank{width:100%;border-collapse:collapse;margin:12px 0;text-align:center;font-size:16px}
+table.rank caption{font-weight:700;padding:6px;background:var(--dip);border:2px solid var(--dip-line);border-bottom:0;border-radius:10px 10px 0 0}
+table.rank th{background:var(--cul);border:2px solid var(--cul-line);padding:4px}
+table.rank td{border:2px solid var(--line);padding:6px 4px}
+table.rank tr.me td{background:var(--pol);border-color:var(--pol-line);font-weight:700}
+.small{font-size:13px;color:var(--sub)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.rbtns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.rbtns .btn{flex:1;min-width:140px}
+.credit{margin-top:28px;font-size:13px;color:var(--sub)}
+@media (prefers-reduced-motion:reduce){.banner{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="start">
+  <a class="back" href="../">← 一覧にもどる</a>
+  <h1><span class="b1">都道府県</span><span class="b2">白地図</span><span class="b3">チャレンジ</span></h1>
+  <p class="lead">白地図で、都道府県の名前と県庁所在地を覚えよう。</p>
+
+  <fieldset><legend>あそびかた</legend>
+    <label class="opt"><input type="radio" name="mode" value="input" checked>入力モード
+      <small>ピンクの都道府県の答えを入力する。入力するとすぐに答え合わせ。点数がつく</small></label>
+    <label class="opt"><input type="radio" name="mode" value="tap">タップモード
+      <small>答えをタップすると出る。点数はつけない</small></label>
+    <label class="opt"><input type="radio" name="mode" value="view">見るモード
+      <small>答えが入った白地図を見て覚える。点数・時間はなし</small></label>
+  </fieldset>
+
+  <fieldset class="f2"><legend>きく・見るもの</legend>
+    <label class="opt"><input type="radio" name="target" value="name" checked>都道府県の名前</label>
+    <label class="opt"><input type="radio" name="target" value="cap">県庁所在地
+      <small>ピンクの都道府県の、県庁所在地（赤い点）の名前</small></label>
+  </fieldset>
+
+  <fieldset class="f3" id="orderBox"><legend>ならび</legend>
+    <label class="opt"><input type="radio" name="order" value="north" checked>北から順</label>
+    <label class="opt"><input type="radio" name="order" value="rand">ばらばら</label>
+  </fieldset>
+
+  <button class="btn go" id="goBtn" type="button">スタート</button>
+  <p class="small">記録は、この端末の中だけに保存されます。</p>
+  <p class="credit">地図は、国土数値情報（行政区域データ）（国土交通省）をもとに、形を簡単にして作りました。沖縄県は枠の中に移して描いています。</p>
+</section>
+
+<section id="play" class="hide">
+  <div class="bar">
+    <div class="stat" id="timerBox">時間 <span id="timer">0:00</span></div>
+    <div class="stat" id="scoreBox">点数 <span id="score">0</span></div>
+    <div class="sp"></div>
+    <button class="btn end" id="endBtn" type="button">終了</button>
+  </div>
+  <p class="qhead" id="qhead"></p>
+  <p class="q" id="qtext"></p>
+  <div class="mapbox"><svg class="map" id="map" role="img" aria-label="日本の白地図"></svg></div>
+  <div id="qarea"></div>
+  <div id="viewarea" class="hide">
+    <div class="info" id="info">地図の都道府県をタップすると、名前と県庁所在地が出ます。</div>
+    <table class="list" id="list"></table>
+  </div>
+</section>
+
+<section id="result" class="hide result">
+  <div class="banner" id="banner"><span>おめでとう</span><span>！！</span></div>
+  <div class="big" id="resHead"></div>
+  <div id="rankArea"></div>
+  <div class="rbtns">
+    <button class="btn go" id="againBtn" type="button">もういちど</button>
+    <a class="btn" href="../">一覧にもどる</a>
+  </div>
+</section>
+</div>
+<canvas id="confetti" class="hide"></canvas>
+
+<script>
+/* 読み（ひらがな）。都道府県は「県・府・都」をのぞいた形。県庁所在地は市名。 */
+var YOMI = {
+ "北海道":["ほっかいどう","さっぽろ"],"青森県":["あおもり","あおもり"],"岩手県":["いわて","もりおか"],"宮城県":["みやぎ","せんだい"],
+ "秋田県":["あきた","あきた"],"山形県":["やまがた","やまがた"],"福島県":["ふくしま","ふくしま"],"茨城県":["いばらき","みと"],
+ "栃木県":["とちぎ","うつのみや"],"群馬県":["ぐんま","まえばし"],"埼玉県":["さいたま","さいたま"],"千葉県":["ちば","ちば"],
+ "東京都":["とうきょう","とうきょう"],"神奈川県":["かながわ","よこはま"],"新潟県":["にいがた","にいがた"],"富山県":["とやま","とやま"],
+ "石川県":["いしかわ","かなざわ"],"福井県":["ふくい","ふくい"],"山梨県":["やまなし","こうふ"],"長野県":["ながの","ながの"],
+ "岐阜県":["ぎふ","ぎふ"],"静岡県":["しずおか","しずおか"],"愛知県":["あいち","なごや"],"三重県":["みえ","つ"],
+ "滋賀県":["しが","おおつ"],"京都府":["きょうと","きょうと"],"大阪府":["おおさか","おおさか"],"兵庫県":["ひょうご","こうべ"],
+ "奈良県":["なら","なら"],"和歌山県":["わかやま","わかやま"],"鳥取県":["とっとり","とっとり"],"島根県":["しまね","まつえ"],
+ "岡山県":["おかやま","おかやま"],"広島県":["ひろしま","ひろしま"],"山口県":["やまぐち","やまぐち"],"徳島県":["とくしま","とくしま"],
+ "香川県":["かがわ","たかまつ"],"愛媛県":["えひめ","まつやま"],"高知県":["こうち","こうち"],"福岡県":["ふくおか","ふくおか"],
+ "佐賀県":["さが","さが"],"長崎県":["ながさき","ながさき"],"熊本県":["くまもと","くまもと"],"大分県":["おおいた","おおいた"],
+ "宮崎県":["みやざき","みやざき"],"鹿児島県":["かごしま","かごしま"],"沖縄県":["おきなわ","なは"]};
+var SUFFIX_YOMI = {"県":"けん","府":"ふ","都":"と"};
+var STORE = "hakuchizu.records.v1";
+var TARGET_LABEL = {name:"都道府県の名前", cap:"県庁所在地"};
+var MAP = null, G = null;
+
+function $(id){return document.getElementById(id)}
+function mk(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+function norm(s){
+  s=(s||"").normalize("NFKC").toLowerCase();
+  s=s.replace(/[ぁ-ゖ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+0x60)});
+  return s.replace(/[\s・･·、。，,.\-ー()（）「」]/g,"");
+}
+function fmtTime(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+function fmtDate(t){var d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function loadRec(){try{return JSON.parse(localStorage.getItem(STORE))||[]}catch(e){return[]}}
+function saveRec(r){try{localStorage.setItem(STORE,JSON.stringify(r))}catch(e){}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function radio(n){return document.querySelector('input[name="'+n+'"]:checked').value}
+var NS="http://www.w3.org/2000/svg";
+function se(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e}
+
+/* ===== 答え ===== */
+function answers(p,target){
+  var y=YOMI[p.name], suf=p.name.slice(-1), out=[];
+  if(target==="name"){
+    var base=p.name==="北海道"?p.name:p.name.slice(0,-1);
+    out=[p.name,base,y[0]]; if(SUFFIX_YOMI[suf])out.push(y[0]+SUFFIX_YOMI[suf]);
+    if(p.name==="北海道"){out.push("ほっかいどう")}
+  }else{
+    out=[p.capital,p.capital+"市",y[1]];
+    if(p.name==="東京都")out.push("新宿","新宿区","しんじゅく","しんじゅくく");
+  }
+  return out;
+}
+function showAnswer(p,target){
+  if(target==="name")return p.name;
+  return p.name==="東京都"?"東京（新宿区）":p.capital;
+}
+
+/* ===== 地図 ===== */
+function drawMap(svg,opts){
+  svg.innerHTML=""; svg.setAttribute("viewBox","0 0 "+MAP.width+" "+MAP.height);
+  var gp=se("g",{});
+  MAP.prefs.forEach(function(p){var e=se("path",{d:p.d,"data-i":p.code-1});gp.appendChild(e)});
+  svg.appendChild(gp);
+  var f=MAP.okinawaFrame; svg.appendChild(se("rect",{"class":"frame",x:f[0],y:f[1],width:f[2],height:f[3]}));
+  try{ /* 地図の外の余白を切って、大きく見せる */
+    var b=gp.getBBox(), pad=8, x0=Math.min(b.x,f[0])-pad, y0=Math.min(b.y,f[1])-pad,
+        x1=Math.max(b.x+b.width,f[0]+f[2])+pad, y1=Math.max(b.y+b.height,f[1]+f[3])+pad;
+    svg.setAttribute("viewBox",x0+" "+y0+" "+(x1-x0)+" "+(y1-y0));
+  }catch(e){}
+}
+function pathAt(svg,i){return svg.querySelector('path[data-i="'+i+'"]')}
+
+/* ===== 出題の準備 ===== */
+function startGame(){
+  var mode=radio("mode"), target=radio("target"), order=radio("order");
+  var idx=MAP.prefs.map(function(_,i){return i}); if(order==="rand"&&mode!=="view")shuffle(idx);
+  G={mode:mode,target:target,order:order,idx:idx,pos:0,start:Date.now(),score:0,total:idx.length,done:{},cur:null};
+  $("start").classList.add("hide");$("result").classList.add("hide");$("play").classList.remove("hide");$("confetti").classList.add("hide");
+  var view=mode==="view";
+  $("scoreBox").classList.toggle("hide",mode!=="input"); $("timerBox").classList.toggle("hide",view);
+  $("endBtn").textContent=view?"もどる":"終了";
+  $("qarea").classList.toggle("hide",view); $("viewarea").classList.toggle("hide",!view);
+  $("qhead").classList.toggle("hide",view);
+  $("map").classList.toggle("view",view); drawMap($("map"));
+  clearInterval(G.timer); tick();
+  if(view){viewSetup()}else{G.timer=setInterval(tick,500);updScore();ask()}
+  window.scrollTo(0,0);
+}
+function tick(){$("timer").textContent=fmtTime(Date.now()-G.start)}
+function updScore(){$("score").textContent=G.score+"/"+G.total}
+
+/* ===== 出題 ===== */
+function ask(){
+  var i=G.idx[G.pos], p=MAP.prefs[i], svg=$("map"); G.cur={i:i,state:"idle",fin:false};
+  svg.querySelectorAll("path").forEach(function(e){e.classList.remove("tgt")});
+  svg.querySelectorAll(".cap").forEach(function(e){e.remove()});
+  pathAt(svg,i).classList.add("tgt");
+  if(G.target==="cap"){svg.appendChild(se("circle",{"class":"cap t",cx:p.cx,cy:p.cy,r:5}))}
+  $("qhead").textContent=(G.pos+1)+" / "+G.total+" 問め";
+  $("qtext").textContent=G.target==="name"?"ピンクの都道府県の名前は？":"ピンクの都道府県の県庁所在地（赤い点）は？";
+  var qa=$("qarea"); qa.innerHTML="";
+  if(G.mode==="tap"){
+    var b=mk("button","タップして答えを見る","tapans"); b.type="button";
+    b.onclick=function(){
+      if(b.classList.contains("open")){b.classList.remove("open");b.textContent="タップして答えを見る"}
+      else{b.classList.add("open");b.textContent=showAnswer(p,G.target)}
+    };
+    qa.appendChild(b);
+    var nv=mk("div",null,"nav"); nv.appendChild(navBtn("← まえ",-1)); nv.appendChild(navBtn(G.pos===G.total-1?"おわり":"つぎ →",1,true)); qa.appendChild(nv);
+    return;
+  }
+  var row=mk("div",null,"ans"), inp=document.createElement("input"); inp.type="text"; inp.autocomplete="off";
+  inp.setAttribute("autocapitalize","off"); inp.setAttribute("aria-label","答えを入力"); inp.enterKeyHint="done";
+  var give=mk("button","わからない","btn"); give.type="button";
+  row.appendChild(inp); row.appendChild(give); qa.appendChild(row);
+  var rv=mk("div",null,"reveal hide"); qa.appendChild(rv);
+  var nv=mk("div",null,"nav hide"); var nx=navBtn(G.pos===G.total-1?"おわり":"つぎ →",1,true); nv.appendChild(nx); qa.appendChild(nv);
+  var acc=answers(p,G.target).map(norm);
+  function settle(ok){
+    if(G.cur.fin)return; G.cur.fin=true; G.done[i]=ok?"ok":"ng";
+    if(ok){G.score++;updScore()}
+    inp.disabled=true; give.disabled=true; inp.classList.add(ok?"ok":"ng");
+    rv.classList.remove("hide"); rv.classList.toggle("ok",ok);
+    rv.textContent=(ok?"せいかい！　":"こたえ：")+showAnswer(p,G.target);
+    nv.classList.remove("hide"); nx.focus();
+  }
+  inp.addEventListener("input",function(e){if(!e.isComposing&&acc.indexOf(norm(inp.value))>=0)settle(true)});
+  inp.addEventListener("compositionend",function(){if(acc.indexOf(norm(inp.value))>=0)settle(true)});
+  inp.addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();
+      var v=norm(inp.value); if(v)settle(acc.indexOf(v)>=0)}
+  });
+  give.onclick=function(){settle(false)};
+  inp.focus({preventScroll:true});
+}
+function navBtn(label,d,main){
+  var b=mk("button",label,"btn"+(main?" next":"")); b.type="button";
+  if(d<0&&G.pos===0)b.disabled=true;
+  b.onclick=function(){
+    var np=G.pos+d;
+    if(np>=G.total){if(confirm("おわりますか？"))finish();return}
+    if(np<0)return; G.pos=np; ask();
+  };
+  return b;
+}
+
+/* ===== 見るモード ===== */
+function viewSetup(){
+  var svg=$("map"), cap=G.target==="cap";
+  $("qtext").textContent=cap?"県庁所在地（赤い点）の名前を見て覚えよう。都道府県をタップすると、くわしく出ます。":"都道府県の名前を見て覚えよう。都道府県をタップすると、くわしく出ます。";
+  MAP.prefs.forEach(function(p,i){
+    var big=["東京都","神奈川県","埼玉県","千葉県","大阪府","京都府","奈良県","和歌山県","滋賀県","香川県","徳島県","佐賀県","福井県","石川県","富山県","山梨県","三重県","愛知県","岐阜県","福岡県","大分県","茨城県","栃木県","群馬県"];
+    var fs=big.indexOf(p.name)>=0?8.5:11;
+    if(cap){
+      svg.appendChild(se("circle",{"class":"cap",cx:p.cx,cy:p.cy,r:2.8}));
+      var t=se("text",{x:p.cx+4,y:p.cy+3,"font-size":fs-1,"font-weight":"700"}); t.textContent=p.capital; svg.appendChild(t);
+    }else{
+      var t2=se("text",{x:p.lx,y:p.ly+3,"text-anchor":"middle","font-size":fs,"font-weight":"700"}); t2.textContent=p.name.replace(/[県府都]$/,"")+(p.name==="北海道"?"":(p.name.slice(-1)));
+      t2.textContent=p.name; svg.appendChild(t2);
+    }
+  });
+  svg.addEventListener("click",function(e){
+    var el=e.target.closest("path"); if(!el)return;
+    svg.querySelectorAll("path").forEach(function(x){x.classList.remove("sel")});
+    el.classList.add("sel"); var p=MAP.prefs[+el.getAttribute("data-i")], y=YOMI[p.name];
+    $("info").textContent=p.name+"（"+y[0]+(/[県府都]$/.test(p.name)?SUFFIX_YOMI[p.name.slice(-1)]:"")+"）　県庁所在地：" + showAnswer(p,"cap") + "（"+y[1]+"）";
+  });
+  var t=$("list"); t.innerHTML=""; var hr=mk("tr"); ["都道府県","県庁所在地"].forEach(function(h){hr.appendChild(mk("th",h))}); t.appendChild(hr);
+  MAP.prefs.forEach(function(p){var tr=mk("tr");tr.appendChild(mk("td",p.name));tr.appendChild(mk("td",showAnswer(p,"cap")));t.appendChild(tr)});
+}
+
+/* ===== 終了・ランキング ===== */
+function finish(){
+  clearInterval(G.timer);
+  var ms=Date.now()-G.start, recs=loadRec();
+  var me={t:Date.now(),mode:G.mode,target:G.target,score:G.score,total:G.total,ms:ms};
+  recs.push(me); if(recs.length>300)recs=recs.slice(-300); saveRec(recs);
+  $("play").classList.add("hide"); $("result").classList.remove("hide");
+  var head=$("resHead"), area=$("rankArea"); area.innerHTML="";
+  if(G.mode==="input"){
+    head.innerHTML='点数 <em>'+G.score+'</em> / '+G.total+'　時間 '+fmtTime(ms);
+    area.appendChild(rankTable(recs.filter(function(r){return r.mode==="input"&&r.target===G.target}),me,"ランキング（入力モード・"+TARGET_LABEL[G.target]+"）"));
+  }else{
+    head.innerHTML='時間 <em>'+fmtTime(ms)+'</em>';
+    area.appendChild(histTable(recs.filter(function(r){return r.mode==="tap"&&r.target===G.target}),me,"これまでの時間（タップモード・"+TARGET_LABEL[G.target]+"）"));
+  }
+  window.scrollTo(0,0); celebrate();
+}
+function rankTable(list,me,cap){
+  list.sort(function(a,b){return b.score-a.score||a.ms-b.ms||a.t-b.t});
+  var t=mk("table",null,"rank"); t.appendChild(mk("caption",cap));
+  var hr=mk("tr"); ["順位","日時","点数","時間"].forEach(function(h){hr.appendChild(mk("th",h))}); t.appendChild(hr);
+  var shown=0;
+  list.forEach(function(r,i){
+    var isMe=r.t===me.t&&r.ms===me.ms;
+    if(i>=10&&!isMe)return;
+    if(i>=10&&isMe&&shown>=10){var gap=mk("tr");var td=mk("td","…");td.colSpan=4;gap.appendChild(td);t.appendChild(gap)}
+    var tr=mk("tr",null,isMe?"me":"");
+    [(i+1)+"位",fmtDate(r.t),r.score+"/"+r.total,fmtTime(r.ms)].forEach(function(v){tr.appendChild(mk("td",v))});
+    t.appendChild(tr); shown++;
+  });
+  var w=document.createElement("div"); w.appendChild(t);
+  w.appendChild(mk("p","点数が高い順、同じ点数なら時間が短い順です。赤い行が、いまの記録です。","small")); return w;
+}
+function histTable(list,me,cap){
+  list.sort(function(a,b){return b.t-a.t});
+  var t=mk("table",null,"rank"); t.appendChild(mk("caption",cap));
+  var hr=mk("tr"); ["日時","時間"].forEach(function(h){hr.appendChild(mk("th",h))}); t.appendChild(hr);
+  list.slice(0,10).forEach(function(r){var tr=mk("tr",null,r.t===me.t?"me":"");[fmtDate(r.t),fmtTime(r.ms)].forEach(function(v){tr.appendChild(mk("td",v))});t.appendChild(tr)});
+  var w=document.createElement("div"); w.appendChild(t);
+  w.appendChild(mk("p","タップモードは点数をつけないので、新しい順に並べています。","small")); return w;
+}
+
+/* ===== お祝い ===== */
+var CF={raf:0};
+function celebrate(){
+  var cv=$("confetti"); cv.classList.remove("hide");
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ctx=cv.getContext("2d"), W=cv.width=innerWidth, H=cv.height=innerHeight;
+  var cols=["#ff7aa8","#4aa8e8","#ffd400","#ff7aa8","#4aa8e8","#ffd400","#ffffff"], ps=[], N=reduce?0:220;
+  for(var i=0;i<N;i++)ps.push({x:Math.random()*W,y:-Math.random()*H*0.8,w:6+Math.random()*8,h:10+Math.random()*10,c:cols[i%cols.length],vy:2+Math.random()*4,vx:-1.5+Math.random()*3,r:Math.random()*6.28,vr:-.2+Math.random()*.4});
+  var t0=performance.now(); cancelAnimationFrame(CF.raf);
+  function step(now){
+    ctx.clearRect(0,0,W,H); var alive=false;
+    ps.forEach(function(p){p.x+=p.vx+Math.sin(p.y/40);p.y+=p.vy;p.r+=p.vr;if(p.y<H+20)alive=true;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;
+      if(p.c==="#ffffff"){ctx.strokeStyle="#bbb";ctx.strokeRect(-p.w/2,-p.h/2,p.w,p.h)}
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()});
+    if(alive&&now-t0<9000)CF.raf=requestAnimationFrame(step);else{ctx.clearRect(0,0,W,H);cv.classList.add("hide")}
+  }
+  CF.raf=requestAnimationFrame(step);
+}
+
+/* ===== ボタン ===== */
+$("goBtn").disabled=true;
+fetch("map.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){MAP=d;$("goBtn").disabled=false})
+  .catch(function(){$("goBtn").textContent="地図を読みこめませんでした。時間をおいて、もう一度開いてください。"});
+$("goBtn").onclick=startGame;
+$("endBtn").onclick=function(){
+  if(G.mode==="view"){$("play").classList.add("hide");$("start").classList.remove("hide");window.scrollTo(0,0);return}
+  if(confirm("ここで終了しますか？"))finish();
+};
+$("againBtn").onclick=function(){cancelAnimationFrame(CF.raf);$("confetti").classList.add("hide");$("result").classList.add("hide");$("start").classList.remove("hide");window.scrollTo(0,0)};
+document.querySelectorAll('input[name="mode"]').forEach(function(r){r.addEventListener("change",function(){$("orderBox").classList.toggle("hide",radio("mode")==="view")})});
+</script>
+</body>
+</html>
