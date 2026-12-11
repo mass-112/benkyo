@@ -55,7 +55,11 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .mg{padding:20px;border:1px solid var(--border);border-radius:8px;background:#fff}
 .mg h2{margin:0 0 12px;padding:0;border:0;font-size:18px;color:var(--accent)}
 .mg-date{margin-left:8px;font-size:16px;font-weight:400;color:var(--text-sub)}
-.mg-quote{margin:0;font-size:20px;line-height:1.8;font-weight:700;white-space:pre-line;overflow-wrap:anywhere}
+.mg-quote{margin:0;font-size:20px;line-height:1.8;font-weight:700;overflow-wrap:anywhere}
+/* 折り返しは文節・読点の切れ目だけ。まとまり(.cl)も文節(.ph)も途中で切れない箱にする。
+   1つの文節が行より長いときだけ、overflow-wrap で最後の手段として折り返す（古いブラウザでも崩れない） */
+.mg-quote .ln{display:block}
+.mg-quote .cl,.mg-quote .ph{display:inline-block;max-width:100%}
 .mg-btn{display:inline-flex;align-items:center;min-height:48px;margin-top:16px;padding:8px 20px;border:1px solid var(--accent);border-radius:8px;
   background:#fff;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
 .mg-btn:hover{background:var(--accent-bg);color:var(--accent-hover)}
@@ -146,6 +150,14 @@ function todayJST() {
   const get = t => p.find(x => x.type === t).value;
   return {m: +get("month"), d: +get("day")};
 }
+// 名言を「行」ごとに出す。行の中は、まとまり→文節の順に、切れない箱にする
+function quoteHtml(it) {
+  if (!Array.isArray(it.lines)) return text(it.quote).replace(/\n/g, "<br>");   // 区切りのデータがないときは、そのまま出す
+  return it.lines.map(ln => `<span class="ln">${ln.clauses.map(cl => {
+    const s = cl.join(""), tail = /\s+$/.test(s) ? " " : "";                  // 空白は箱の外に出す
+    return `<span class="cl">${cl.map((ph, i) => `<span class="ph">${text(i === cl.length - 1 ? ph.replace(/\s+$/, "") : ph)}</span>`).join("")}</span>${tail}`;
+  }).join("")}</span>`).join("");
+}
 function showMeigen(data) {
   const t = todayJST();
   const it = data && data.items && data.items[`${t.m}/${t.d}`];
@@ -160,7 +172,7 @@ function showMeigen(data) {
   const box = document.getElementById("meigen");
   box.innerHTML = `<div class="mg">
     <h2 id="mg-title">今日の名言<span class="mg-date">${t.m}月${t.d}日</span></h2>
-    <p class="mg-quote">${text(it.quote)}</p>
+    <div class="mg-quote">${quoteHtml(it)}</div>
     <button type="button" class="mg-btn" aria-expanded="false" aria-controls="mg-more">くわしく見る</button>
     <div class="mg-more" id="mg-more" hidden>
       ${it.event ? `<h3>この日のできごと</h3><p>${text(it.event)}</p>` : ""}
