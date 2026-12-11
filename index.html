@@ -53,6 +53,9 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .contact iframe{display:block;width:100%;height:760px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .contact .ct-alt{margin:12px 0 0}
 .contact a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+/* 歴史のところだけ、緑と同じくらいの濃さ（白との差 5.2:1）のオレンジにする */
+.orange{--accent:#ad5400;--accent-hover:#8a4000;--accent-bg:#fff0e0;--accent-bg-active:#ffd9b3}
+
 /* 今日の名言：枠は1つ。色は緑の1色だけ、ほかは白・灰・黒 */
 #meigen{margin:0 0 40px}
 #meigen[hidden]{display:none}
@@ -129,7 +132,7 @@ function show(data) {
   const sections = (data.sections || []).filter(s => (s.items || []).length);
   if (!sections.length) { document.getElementById("list").innerHTML = "<p>まだありません。</p>"; return; }
   document.getElementById("list").innerHTML = sections.map(s => `
-    <section>
+    <section${s.name === "歴史" ? ' class="orange"' : ""}>
       <h2>${text(s.name)}</h2>
       <ul>${s.items.map(it => {
         const kind = KIND[it.kind] || "";
