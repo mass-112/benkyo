@@ -10334,17 +10334,23 @@
   "7/5": {
    "date": "7/5",
    "event": "Amazon設立",
-   "quote": "Amazon創業者ジェフ・ベゾスが掲げる代表的な理念",
+   "quote": "It's still Day 1.",
    "quoteFrom": "自分で見つけた言葉",
    "lines": [
     {
      "kind": "body",
      "clauses": [
       [
-       "Amazon創業者ジェフ・ベゾスが",
-       "掲げる",
-       "代表的な",
-       "理念"
+       "It's "
+      ],
+      [
+       "still "
+      ],
+      [
+       "Day "
+      ],
+      [
+       "1."
       ]
      ]
     }
