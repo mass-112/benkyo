@@ -47,7 +47,10 @@ legend{font-weight:700;padding:0 6px}
 .bar .btn{min-height:44px;padding:4px 16px}
 .prog{font-size:14px;color:var(--sub);margin:0 0 8px}
 /* カード */
-.card{border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.card{border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin:0 0 18px;scroll-margin-top:70px}
+.blank input,.tap{scroll-margin-top:90px;scroll-margin-bottom:40px}
+.term{color:#b8141c;font-weight:700}
+.pno{float:right;font-size:14px;color:var(--sub)}
 .card-head{padding:10px 14px;background:#f2f2f2;border-bottom:2px solid var(--ink)}
 .era{font-size:14px;color:var(--sub)}
 .pname{font-size:24px;font-weight:700;line-height:1.5}
@@ -72,7 +75,7 @@ legend{font-weight:700;padding:0 6px}
 .tap{font:inherit;font-size:18px;min-height:40px;padding:2px 8px;border:2px dashed #555;border-radius:6px;background:#fff;color:#999;cursor:pointer;letter-spacing:.1em}
 .tap.open{border:2px solid var(--ok);color:var(--ok);font-weight:700;letter-spacing:0;background:#eaf7ef}
 .pname .tap,.pname .blank input{font-size:22px}
-.nav{display:flex;gap:10px;margin-top:14px}
+.nav{display:flex;gap:10px;margin-top:6px}
 .nav .btn{flex:1}
 /* 結果 */
 .result{text-align:center}
@@ -108,9 +111,11 @@ table.rank tr:nth-child(2) td:first-child{font-weight:700}
       <small>かくれた用語を入力する。入力するとすぐに答え合わせ。点数がつく</small></label>
     <label class="opt"><input type="radio" name="mode" value="tap">タップモード
       <small>かくれた部分をタップすると答えが出る。点数はつけない</small></label>
+    <label class="opt"><input type="radio" name="mode" value="view">見るモード
+      <small>かくさずに、赤字をそのまま見て覚える。点数・時間はなし</small></label>
   </fieldset>
 
-  <fieldset class="t3"><legend>かくすもの</legend>
+  <fieldset class="t3" id="targetBox"><legend>かくすもの</legend>
     <label class="opt"><input type="radio" name="target" value="name" checked>人物名をかくす</label>
     <label class="opt"><input type="radio" name="target" value="ach">功績をかくす
       <small>人物名以外の赤字の用語</small></label>
@@ -129,17 +134,13 @@ table.rank tr:nth-child(2) td:first-child{font-weight:700}
 <!-- あそぶ画面 -->
 <section id="play" class="hide">
   <div class="bar">
-    <div class="stat">時間 <span id="timer">0:00</span></div>
+    <div class="stat" id="timerBox">時間 <span id="timer">0:00</span></div>
     <div class="stat" id="scoreBox">点数 <span id="score">0</span></div>
     <div class="sp"></div>
     <button class="btn end" id="endBtn" type="button">終了</button>
   </div>
-  <p class="prog" id="prog"></p>
-  <article class="card" id="card"></article>
-  <div class="nav">
-    <button class="btn" id="prevBtn" type="button">← まえ</button>
-    <button class="btn next" id="nextBtn" type="button">つぎ →</button>
-  </div>
+  <div id="cards"></div>
+  <div class="nav"><button class="btn end" id="endBtn2" type="button">終了</button></div>
 </section>
 
 <!-- 結果画面 -->
@@ -235,21 +236,24 @@ function blankCount(p,target){
 
 function startGame(){
   var mode=radio("mode"), target=radio("target"), order=radio("order");
-  var cards=[]; PEOPLE.forEach(function(p,i){if(blankCount(p,target)>0)cards.push(i)});
+  if(mode==="view")target="both";
+  var cards=[]; PEOPLE.forEach(function(p,i){if(mode==="view"||blankCount(p,target)>0)cards.push(i)});
   if(order==="rand")shuffle(cards);
-  var total=0; cards.forEach(function(i){total+=blankCount(PEOPLE[i],target)});
+  var total=0; if(mode!=="view")cards.forEach(function(i){total+=blankCount(PEOPLE[i],target)});
   G={mode:mode,target:target,order:order,cards:cards,pos:0,start:Date.now(),score:0,total:total,state:{}};
   $("start").classList.add("hide"); $("result").classList.add("hide"); $("play").classList.remove("hide");
   $("confetti").classList.add("hide");
   $("scoreBox").classList.toggle("hide", mode!=="input");
-  updScore(); tick(); clearInterval(G.timer); G.timer=setInterval(tick,500);
-  renderCard(); window.scrollTo(0,0);
+  $("timerBox").classList.toggle("hide", mode==="view");
+  $("endBtn").textContent=$("endBtn2").textContent=(mode==="view"?"もどる":"終了");
+  updScore(); tick(); clearInterval(G.timer); if(mode!=="view")G.timer=setInterval(tick,500);
+  renderAll(); window.scrollTo(0,0);
 }
 function tick(){$("timer").textContent=fmtTime(Date.now()-G.start)}
 function updScore(){$("score").textContent=G.score+"/"+G.total}
 
 /* ===== 空欄 ===== */
-function makeBlank(key,spec,cls){
+function makeBlank(pi,key,spec){
   var answers=spec.split("|"); var st=G.state[key]||(G.state[key]={s:"idle",v:""});
   var maxLen=0; answers.forEach(function(a){maxLen=Math.max(maxLen,a.length)});
   var box=document.createElement("span"); box.className="blank";
@@ -257,47 +261,46 @@ function makeBlank(key,spec,cls){
     var b=document.createElement("button"); b.type="button"; b.className="tap"+(st.s==="open"?" open":"");
     b.textContent=st.s==="open"?answers[0]:new Array(maxLen+1).join("□");
     b.setAttribute("aria-label",st.s==="open"?"答え "+answers[0]:"かくれた用語。タップで答えを見る");
-    b.onclick=function(){st.s=st.s==="open"?"idle":"open";renderCard()};
+    b.onclick=function(){st.s=st.s==="open"?"idle":"open";renderCard(pi)};
     box.appendChild(b); return box;
   }
   var inp=document.createElement("input"); inp.type="text"; inp.autocomplete="off"; inp.setAttribute("autocapitalize","off");
   inp.setAttribute("aria-label","かくれた用語を入力"); inp.enterKeyHint="done";
   inp.style.width=Math.max(4,maxLen*1.15+1.5)+"em"; inp.style.maxWidth="100%";
   inp.value=st.v;
-  function judge(force){
+  function judge(force,moveNext){
     if(st.s!=="idle")return;
     var v=norm(inp.value); if(!v)return;
     var ok=answers.some(function(a){return norm(a)===v});
     if(!ok&&!force)return;
     st.v=inp.value; st.s=ok?"ok":"ng"; if(ok){G.score++;updScore()}
-    renderCard(true);
+    var idx=[].slice.call(document.querySelectorAll("#cards input:not([disabled])")).indexOf(inp);
+    renderCard(pi);
+    if(moveNext){var l=document.querySelectorAll("#cards input:not([disabled])");var nx=l[idx]||l[l.length-1];if(nx)nx.focus({preventScroll:false})}
   }
-  inp.addEventListener("input",function(e){if(!e.isComposing)judge(false)});
-  inp.addEventListener("compositionend",function(){judge(false)});
-  inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();judge(true);focusNext(inp)}});
-  inp.addEventListener("blur",function(){judge(true)});
+  inp.addEventListener("input",function(e){if(!e.isComposing)judge(false,true)});
+  inp.addEventListener("compositionend",function(){judge(false,true)});
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();judge(true,true)}});
+  inp.addEventListener("blur",function(e){
+    var all=[].slice.call(document.querySelectorAll("#cards input")), ri=all.indexOf(e.relatedTarget);
+    judge(true,false);
+    if(ri>=0){var l=document.querySelectorAll("#cards input");if(l[ri]&&document.activeElement!==l[ri])l[ri].focus()}
+  });
   if(st.s!=="idle"){inp.disabled=true;box.classList.add(st.s)}
   box.appendChild(inp);
   if(st.s==="ng"){var a=document.createElement("span");a.className="ans";a.textContent=answers[0];box.appendChild(a)}
   return box;
 }
-function focusNext(cur){
-  var list=[].slice.call(document.querySelectorAll("#card input:not([disabled])"));
-  var i=list.indexOf(cur); var nx=list[i+1]||list[i-1]; if(nx&&nx!==cur)nx.focus();
-}
 
-/* ===== カード ===== */
-function renderCard(keepFocus){
-  var pi=G.cards[G.pos], p=PEOPLE[pi], card=$("card");
-  var focusIdx=-1;
-  if(keepFocus){var act=document.activeElement;var l=[].slice.call(card.querySelectorAll("input"));focusIdx=l.indexOf(act)}
-  card.innerHTML="";
-  $("prog").textContent=(G.pos+1)+" / "+G.cards.length+" 人目";
+/* ===== カード（1枚のページに全員を並べる） ===== */
+function buildCard(pi,no){
+  var p=PEOPLE[pi], card=document.createElement("article"); card.className="card"; card.id="p"+pi;
+  var view=G.mode==="view";
   var head=document.createElement("div"); head.className="card-head";
-  head.innerHTML='<div class="era"></div><div class="pname"></div>';
-  head.firstChild.textContent=p.era;
+  head.innerHTML='<div class="era"><span class="pno"></span><span class="et"></span></div><div class="pname"></div>';
+  head.querySelector(".et").textContent=p.era; head.querySelector(".pno").textContent=no+" / "+G.cards.length;
   var nm=head.lastChild;
-  if(G.target!=="ach"){nm.appendChild(makeBlank(pi+":n",p.name))} else {nm.textContent=p.show}
+  if(!view&&G.target!=="ach"){nm.appendChild(makeBlank(pi,pi+":n",p.name))} else {nm.textContent=p.show}
   card.appendChild(head);
   var bi=0;
   CATS.forEach(function(c){
@@ -310,19 +313,23 @@ function renderCard(keepFocus){
       var re=/【([^】]+)】/g,last=0,m;
       while((m=re.exec(line))){
         txt.appendChild(document.createTextNode(line.slice(last,m.index)));
-        if(G.target!=="name"){txt.appendChild(makeBlank(pi+":"+(bi++),m[1]))}
-        else{var s=document.createElement("b");s.textContent=m[1].split("|")[0];txt.appendChild(s);bi++}
+        if(!view&&G.target!=="name"){txt.appendChild(makeBlank(pi,pi+":"+(bi++),m[1]))}
+        else{var e=document.createElement("span");e.className=view?"term":"";e.textContent=m[1].split("|")[0];txt.appendChild(e);bi++}
         last=re.lastIndex;
       }
       txt.appendChild(document.createTextNode(line.slice(last)));
     });
-    if(c[0]==="pol"&&p.polNote){var n=document.createElement("span");n.className="note";n.textContent="注：「"+p.polNote+"」";txt.appendChild(n)}
     row.appendChild(txt); card.appendChild(row);
   });
-  $("prevBtn").disabled=G.pos===0;
-  var last=G.pos===G.cards.length-1;
-  $("nextBtn").textContent=last?"おわり":"つぎ →";
-  if(focusIdx>=0){var l2=[].slice.call(card.querySelectorAll("input:not([disabled])")); if(l2.length&&document.activeElement===document.body){/* keep */}}
+  return card;
+}
+function renderAll(){
+  var box=$("cards"); box.innerHTML="";
+  G.cards.forEach(function(pi,i){box.appendChild(buildCard(pi,i+1))});
+}
+function renderCard(pi){
+  var old=$("p"+pi); if(!old)return;
+  old.parentNode.replaceChild(buildCard(pi,G.cards.indexOf(pi)+1),old);
 }
 
 /* ===== 終了・ランキング ===== */
@@ -404,12 +411,13 @@ function celebrate(){
 
 /* ===== ボタン ===== */
 $("goBtn").onclick=startGame;
-$("prevBtn").onclick=function(){if(G.pos>0){G.pos--;renderCard();window.scrollTo(0,0)}};
-$("nextBtn").onclick=function(){
-  if(G.pos<G.cards.length-1){G.pos++;renderCard();window.scrollTo(0,0)}
-  else if(confirm("おわりますか？"))finish();
-};
-$("endBtn").onclick=function(){if(confirm("ここで終了しますか？"))finish()};
+function endPlay(){
+  if(G.mode==="view"){$("play").classList.add("hide");$("start").classList.remove("hide");window.scrollTo(0,0);return}
+  if(confirm("ここで終了しますか？"))finish();
+}
+$("endBtn").onclick=endPlay; $("endBtn2").onclick=endPlay;
+function syncMode(){$("targetBox").classList.toggle("hide",radio("mode")==="view")}
+[].forEach.call(document.querySelectorAll('input[name="mode"]'),function(r){r.addEventListener("change",syncMode)});
 $("againBtn").onclick=function(){cancelAnimationFrame(CF.raf);$("confetti").classList.add("hide");$("result").classList.add("hide");$("start").classList.remove("hide");window.scrollTo(0,0)};
 </script>
 </body>
