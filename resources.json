@@ -5,7 +5,7 @@
       "name": "歴史",
       "items": [
         {
-          "title": "歴史人物ゲーム",
+          "title": "歴史人物カードバトル",
           "desc": "人物を覚えるゲーム。時代をえらんで遊べる",
           "kind": "game",
           "url": "rekishi-game/"
