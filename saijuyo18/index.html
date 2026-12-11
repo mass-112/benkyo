@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>絶対覚える！歴史最重要人物18人</title>
+<style>
+@font-face{font-family:"BIZ UDPGothic Web";font-weight:400;font-display:swap;src:url("../fonts/BIZUDPGothic-Regular.woff2") format("woff2")}
+@font-face{font-family:"BIZ UDPGothic Web";font-weight:700;font-display:swap;src:url("../fonts/BIZUDPGothic-Bold.woff2") format("woff2")}
+:root{
+  --pol:#ffd9e6; --pol-line:#e0558a; --pol-dk:#a3174f;
+  --dip:#d6edfc; --dip-line:#3d9ad6; --dip-dk:#12609a;
+  --cul:#fff5bf; --cul-line:#d4b000; --cul-dk:#7a6400;
+  --ink:#222; --sub:#666; --line:#ccc; --ok:#17784a; --ng:#c52a2a;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fff;line-height:1.7;
+  font-family:"BIZ UDPGothic Web","BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+h1{font-size:22px;margin:8px 0 4px;line-height:1.4}
+h1 .b1{color:var(--pol-line)} h1 .b2{color:var(--dip-line)} h1 .b3{color:var(--cul-line)}
+.lead{color:var(--sub);margin:0 0 20px;font-size:15px}
+.back{display:inline-block;margin-bottom:8px;color:var(--ink);font-size:14px}
+fieldset{border:2px solid var(--line);border-radius:10px;margin:0 0 16px;padding:10px 14px 12px}
+legend{font-weight:700;padding:0 6px}
+.opt{display:block;margin:6px 0;padding:10px 12px;border:2px solid var(--line);border-radius:8px;cursor:pointer;min-height:48px}
+.opt input{margin-right:8px;transform:scale(1.3)}
+.opt small{display:block;color:var(--sub);margin-left:28px}
+.opt:has(input:checked){border-color:var(--pol-line);background:var(--pol)}
+#modeBox .opt:nth-of-type(2):has(input:checked){border-color:var(--dip-line);background:var(--dip)}
+.t3 .opt:has(input:checked){border-color:var(--cul-line);background:var(--cul)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 22px;border:2px solid var(--ink);
+  border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.go{background:var(--pol);border-color:var(--pol-line);color:var(--pol-dk);font-size:18px;min-height:56px;width:100%}
+.btn.next{background:var(--dip);border-color:var(--dip-line);color:var(--dip-dk)}
+.btn.end{background:var(--cul);border-color:var(--cul-line);color:var(--cul-dk)}
+.btn[disabled]{opacity:.4;cursor:default}
+.hide{display:none!important}
+/* 上の帯 */
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--line);padding:8px 0;margin-bottom:12px;
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .stat{font-weight:700;font-size:17px}
+.bar .stat span{display:inline-block;min-width:3.2em}
+.bar .sp{flex:1}
+.bar .btn{min-height:44px;padding:4px 16px}
+.prog{font-size:14px;color:var(--sub);margin:0 0 8px}
+/* カード */
+.card{border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.card-head{padding:10px 14px;background:#f2f2f2;border-bottom:2px solid var(--ink)}
+.era{font-size:14px;color:var(--sub)}
+.pname{font-size:24px;font-weight:700;line-height:1.5}
+.row{padding:10px 14px;border-bottom:2px solid #fff}
+.row:last-child{border-bottom:0}
+.row.pol{background:var(--pol)} .row.dip{background:var(--dip)} .row.cul{background:var(--cul)}
+.row .lab{display:inline-block;font-size:13px;font-weight:700;padding:0 10px;border-radius:99px;background:#fff;margin-bottom:2px}
+.row.pol .lab{color:var(--pol-dk);border:1px solid var(--pol-line)}
+.row.dip .lab{color:var(--dip-dk);border:1px solid var(--dip-line)}
+.row.cul .lab{color:var(--cul-dk);border:1px solid var(--cul-line)}
+.row .txt{font-size:18px;line-height:2.1}
+.none{color:var(--sub)}
+.note{display:block;font-size:14px;color:var(--sub)}
+/* 空欄 */
+.blank{display:inline-block;vertical-align:baseline;margin:0 2px}
+.blank input{font:inherit;font-size:18px;padding:2px 6px;border:2px dashed #555;border-radius:6px;background:#fff;color:var(--ink);
+  min-height:36px;text-align:center}
+.blank input:focus{outline:3px solid #222;outline-offset:1px;border-style:solid}
+.blank.ok input{border:2px solid var(--ok);color:var(--ok);font-weight:700;background:#eaf7ef}
+.blank.ng input{border:2px solid var(--ng);color:var(--ng);text-decoration:line-through;background:#fdeeee}
+.blank .ans{display:inline-block;margin-left:4px;padding:0 8px;border-radius:6px;background:#fff;border:2px solid var(--ng);color:var(--ng);font-weight:700}
+.tap{font:inherit;font-size:18px;min-height:40px;padding:2px 8px;border:2px dashed #555;border-radius:6px;background:#fff;color:#999;cursor:pointer;letter-spacing:.1em}
+.tap.open{border:2px solid var(--ok);color:var(--ok);font-weight:700;letter-spacing:0;background:#eaf7ef}
+.pname .tap,.pname .blank input{font-size:22px}
+.nav{display:flex;gap:10px;margin-top:14px}
+.nav .btn{flex:1}
+/* 結果 */
+.result{text-align:center}
+.banner{font-size:34px;font-weight:700;margin:12px 0 4px;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+.banner span:nth-child(1){color:var(--pol-line)} .banner span:nth-child(2){color:var(--dip-line)} .banner span:nth-child(3){color:#c9a400}
+@keyframes pop{0%{transform:scale(.2) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.big{font-size:20px;font-weight:700;margin:4px 0}
+.big em{font-style:normal;font-size:44px;color:var(--pol-dk)}
+table.rank{width:100%;border-collapse:collapse;margin:12px 0;text-align:center;font-size:16px}
+table.rank caption{font-weight:700;padding:6px;background:var(--dip);border:2px solid var(--dip-line);border-bottom:0;border-radius:10px 10px 0 0}
+table.rank th{background:var(--cul);border:2px solid var(--cul-line);padding:4px}
+table.rank td{border:2px solid var(--line);padding:6px 4px}
+table.rank tr.me td{background:var(--pol);border-color:var(--pol-line);font-weight:700}
+table.rank tr:nth-child(2) td:first-child{font-weight:700}
+.small{font-size:13px;color:var(--sub)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.rbtns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.rbtns .btn{flex:1;min-width:140px}
+@media (prefers-reduced-motion:reduce){.banner{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- スタート画面 -->
+<section id="start">
+  <a class="back" href="../">← 一覧にもどる</a>
+  <h1><span class="b1">絶対覚える！</span><span class="b2">歴史最重要人物</span><span class="b3">18人</span></h1>
+  <p class="lead">赤字の用語をかくして、覚えているかためすよ。</p>
+
+  <fieldset id="modeBox"><legend>あそびかた</legend>
+    <label class="opt"><input type="radio" name="mode" value="input" checked>入力モード
+      <small>かくれた用語を入力する。入力するとすぐに答え合わせ。点数がつく</small></label>
+    <label class="opt"><input type="radio" name="mode" value="tap">タップモード
+      <small>かくれた部分をタップすると答えが出る。点数はつけない</small></label>
+  </fieldset>
+
+  <fieldset class="t3"><legend>かくすもの</legend>
+    <label class="opt"><input type="radio" name="target" value="name" checked>人物名をかくす</label>
+    <label class="opt"><input type="radio" name="target" value="ach">功績をかくす
+      <small>人物名以外の赤字の用語</small></label>
+    <label class="opt"><input type="radio" name="target" value="both">どちらもかくす</label>
+  </fieldset>
+
+  <fieldset><legend>ならび</legend>
+    <label class="opt"><input type="radio" name="order" value="era" checked>時代の順</label>
+    <label class="opt"><input type="radio" name="order" value="rand">ばらばら</label>
+  </fieldset>
+
+  <button class="btn go" id="goBtn" type="button">スタート</button>
+  <p class="small">記録は、この端末の中だけに保存されます。</p>
+</section>
+
+<!-- あそぶ画面 -->
+<section id="play" class="hide">
+  <div class="bar">
+    <div class="stat">時間 <span id="timer">0:00</span></div>
+    <div class="stat" id="scoreBox">点数 <span id="score">0</span></div>
+    <div class="sp"></div>
+    <button class="btn end" id="endBtn" type="button">終了</button>
+  </div>
+  <p class="prog" id="prog"></p>
+  <article class="card" id="card"></article>
+  <div class="nav">
+    <button class="btn" id="prevBtn" type="button">← まえ</button>
+    <button class="btn next" id="nextBtn" type="button">つぎ →</button>
+  </div>
+</section>
+
+<!-- 結果画面 -->
+<section id="result" class="hide result">
+  <div class="banner" id="banner"><span>おめでとう</span><span>！！</span></div>
+  <div class="big" id="resHead"></div>
+  <div id="rankArea"></div>
+  <div class="rbtns">
+    <button class="btn go" id="againBtn" type="button">もういちど</button>
+    <a class="btn" href="../">一覧にもどる</a>
+  </div>
+</section>
+
+</div>
+<canvas id="confetti" class="hide"></canvas>
+
+<script>
+/* ===== データ =====
+   【答え|べつの答え】が、赤字の用語。人物名は name に「答え|べつの答え」で書く。
+   文は、もとの文書のまま。 */
+var PEOPLE = [
+ {era:"古墳（飛鳥）時代", name:"聖徳太子|厩戸皇子|厩戸王", show:"聖徳太子（厩戸皇子）",
+  pol:["冠位十二階の制度を定める／【十七条の憲法】を定める"], dip:["【遣隋使】の派遣 → 小野妹子"], cul:["【法隆寺】の建立 → 【飛鳥】文化"]},
+ {era:"古墳（飛鳥）時代", name:"中大兄皇子", show:"中大兄皇子",
+  pol:["【大化の改新】（【公地公民】制／【班田収授】法／租庸調の税）"], dip:["白村江の戦い → 敗戦（防人の設置／近江大津宮に遷都）"], cul:[]},
+ {era:"奈良時代", name:"聖武天皇", show:"聖武天皇",
+  pol:["国分寺・国分尼寺の建立 → 【仏教】政治／【墾田永年私財法】 → 【荘園】の発生 → 公地公民制の崩壊"], dip:["【遣唐使】の派遣"],
+  cul:["【東大寺】の建立（【大仏】の造立／【正倉院】〈校倉造〉）→ 【天平】文化"]},
+ {era:"平安時代", name:"藤原道長", show:"藤原道長",
+  pol:["【摂関】政治の全盛 →「望月の歌」"], dip:[], cul:["寝殿造の屋敷 → 【国風】文化"]},
+ {era:"平安時代", name:"平清盛", show:"平清盛",
+  pol:["保元の乱・【平治】の乱で勝利／武士初の太政大臣"], dip:["【日宋】貿易（大輪田泊を改修／宋銭の輸入）"], cul:["【厳島】神社"]},
+ {era:"鎌倉時代", name:"源頼朝", show:"源頼朝",
+  pol:["【守護】・【地頭】の設置／【鎌倉】幕府を開く"], dip:[], cul:["鶴岡八幡宮"]},
+ {era:"鎌倉時代", name:"北条時宗", show:"北条時宗",
+  pol:[], dip:["元寇（【文永】の役／【弘安】の役）→ 元軍を撃退"], cul:["円覚寺舎利殿の建立"]},
+ {era:"室町時代", name:"足利義満", show:"足利義満",
+  pol:["【室町】幕府の全盛／花の御所／【南北朝】の合一"], dip:["【勘合（日明）|日明|勘合日明】貿易（【勘合】の使用／明銭の輸入）"],
+  cul:["【鹿苑寺金閣|金閣】の建立／能楽の保護 → 【北山】文化"]},
+ {era:"室町時代", name:"足利義政", show:"足利義政",
+  pol:["【応仁の乱】が起こる → 戦国時代へ"], dip:[], cul:["【慈照寺銀閣|銀閣】の建立／書院造 → 【東山】文化"]},
+ {era:"安土桃山時代", name:"織田信長", show:"織田信長",
+  pol:["桶狭間の戦い／【比叡山】焼き打ち／室町幕府を滅ぼす／【長篠】の戦い／【本能寺】の変"], dip:["【南蛮】貿易（ポルトガル、スペインと貿易）"],
+  cul:["【キリスト|基督】教保護／【安土城】を築く／楽市・楽座／関所の廃止"]},
+ {era:"安土桃山時代", name:"豊臣秀吉", show:"豊臣秀吉",
+  pol:["【太閤検地】を行う／【刀狩|刀狩り】を行う／全国統一"], dip:["【朝鮮】出兵（【文禄】の役／【慶長】の役）／【朱印船】貿易（東南アジアと貿易）"],
+  cul:["【大阪城|大坂城】を築く／茶道の保護 → 【桃山】文化"]},
+ {era:"江戸時代", name:"徳川家康", show:"徳川家康",
+  pol:["【関ケ原|関ヶ原】の戦い／【江戸】幕府を開く／大阪夏の陣"], dip:["【朱印船】貿易 → 東南アジアに日本町ができる"],
+  cul:["日光東照宮にまつられる／【キリスト|基督】教の禁止"]},
+ {era:"江戸時代", name:"徳川家光", show:"徳川家光",
+  pol:["【参勤交代】の制度化／【島原・天草|島原天草】一揆"], dip:["【鎖国】の完成"], cul:[]},
+ {era:"江戸時代", name:"ペリー", show:"ペリー",
+  pol:[], dip:["【浦賀】に来航／【日米和親】条約 → 開国"], cul:[]},
+ {era:"明治時代", name:"西郷隆盛", show:"西郷隆盛",
+  pol:["【薩長】同盟 → 倒幕に貢献／【西南】戦争"], dip:[], cul:[]},
+ {era:"明治時代", name:"板垣退助", show:"板垣退助",
+  pol:["民撰議院設立の建白書の提出 → 【自由民権】運動／【自由】党の結成"], dip:[], cul:[]},
+ {era:"明治時代", name:"伊藤博文", show:"伊藤博文",
+  pol:["初代【内閣総理大臣】／【大日本帝国憲法】の制定に力をつくす"], dip:["初代韓国統監／韓国人青年に暗殺される → 【韓国併合】"], cul:[]},
+ {era:"昭和時代", name:"マッカーサー", show:"マッカーサー",
+  pol:["【GHQ|ジーエイチキュー】最高司令官／民主化政策（【財閥】解体／【婦人】参政権／【農地】改革）"], dip:[], cul:[]}
+];
+var CATS = [["pol","政治"],["dip","外交"],["cul","文化・産業"]];
+var TARGET_LABEL = {name:"人物名をかくす", ach:"功績をかくす", both:"どちらもかくす"};
+var STORE = "saijuyo18.records.v1";
+
+/* ===== 道具 ===== */
+function $(id){return document.getElementById(id)}
+function norm(s){
+  s = (s||"").normalize("NFKC").toLowerCase();
+  s = s.replace(/[ぁ-ゖ]/g, function(c){return String.fromCharCode(c.charCodeAt(0)+0x60)});
+  return s.replace(/[\s・･·、。，,.\-ー()（）「」]/g,"");
+}
+function fmtTime(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+function fmtDate(t){var d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function loadRec(){try{return JSON.parse(localStorage.getItem(STORE))||[]}catch(e){return[]}}
+function saveRec(r){try{localStorage.setItem(STORE,JSON.stringify(r))}catch(e){}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function radio(n){return document.querySelector('input[name="'+n+'"]:checked').value}
+
+/* ===== 状態 ===== */
+var G = null; // {mode,target,cards:[idx],pos,start,score,total,state:{},timer}
+
+function termsOf(p){
+  var out=[];
+  CATS.forEach(function(c){(p[c[0]]||[]).forEach(function(t){var re=/【([^】]+)】/g,m;while((m=re.exec(t)))out.push(m[1])})});
+  return out;
+}
+function blankCount(p,target){
+  var n=0; if(target!=="ach")n++; if(target!=="name")n+=termsOf(p).length; return n;
+}
+
+function startGame(){
+  var mode=radio("mode"), target=radio("target"), order=radio("order");
+  var cards=[]; PEOPLE.forEach(function(p,i){if(blankCount(p,target)>0)cards.push(i)});
+  if(order==="rand")shuffle(cards);
+  var total=0; cards.forEach(function(i){total+=blankCount(PEOPLE[i],target)});
+  G={mode:mode,target:target,order:order,cards:cards,pos:0,start:Date.now(),score:0,total:total,state:{}};
+  $("start").classList.add("hide"); $("result").classList.add("hide"); $("play").classList.remove("hide");
+  $("confetti").classList.add("hide");
+  $("scoreBox").classList.toggle("hide", mode!=="input");
+  updScore(); tick(); clearInterval(G.timer); G.timer=setInterval(tick,500);
+  renderCard(); window.scrollTo(0,0);
+}
+function tick(){$("timer").textContent=fmtTime(Date.now()-G.start)}
+function updScore(){$("score").textContent=G.score+"/"+G.total}
+
+/* ===== 空欄 ===== */
+function makeBlank(key,spec,cls){
+  var answers=spec.split("|"); var st=G.state[key]||(G.state[key]={s:"idle",v:""});
+  var maxLen=0; answers.forEach(function(a){maxLen=Math.max(maxLen,a.length)});
+  var box=document.createElement("span"); box.className="blank";
+  if(G.mode==="tap"){
+    var b=document.createElement("button"); b.type="button"; b.className="tap"+(st.s==="open"?" open":"");
+    b.textContent=st.s==="open"?answers[0]:new Array(maxLen+1).join("□");
+    b.setAttribute("aria-label",st.s==="open"?"答え "+answers[0]:"かくれた用語。タップで答えを見る");
+    b.onclick=function(){st.s=st.s==="open"?"idle":"open";renderCard()};
+    box.appendChild(b); return box;
+  }
+  var inp=document.createElement("input"); inp.type="text"; inp.autocomplete="off"; inp.setAttribute("autocapitalize","off");
+  inp.setAttribute("aria-label","かくれた用語を入力"); inp.enterKeyHint="done";
+  inp.style.width=Math.max(4,maxLen*1.15+1.5)+"em"; inp.style.maxWidth="100%";
+  inp.value=st.v;
+  function judge(force){
+    if(st.s!=="idle")return;
+    var v=norm(inp.value); if(!v)return;
+    var ok=answers.some(function(a){return norm(a)===v});
+    if(!ok&&!force)return;
+    st.v=inp.value; st.s=ok?"ok":"ng"; if(ok){G.score++;updScore()}
+    renderCard(true);
+  }
+  inp.addEventListener("input",function(e){if(!e.isComposing)judge(false)});
+  inp.addEventListener("compositionend",function(){judge(false)});
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();judge(true);focusNext(inp)}});
+  inp.addEventListener("blur",function(){judge(true)});
+  if(st.s!=="idle"){inp.disabled=true;box.classList.add(st.s)}
+  box.appendChild(inp);
+  if(st.s==="ng"){var a=document.createElement("span");a.className="ans";a.textContent=answers[0];box.appendChild(a)}
+  return box;
+}
+function focusNext(cur){
+  var list=[].slice.call(document.querySelectorAll("#card input:not([disabled])"));
+  var i=list.indexOf(cur); var nx=list[i+1]||list[i-1]; if(nx&&nx!==cur)nx.focus();
+}
+
+/* ===== カード ===== */
+function renderCard(keepFocus){
+  var pi=G.cards[G.pos], p=PEOPLE[pi], card=$("card");
+  var focusIdx=-1;
+  if(keepFocus){var act=document.activeElement;var l=[].slice.call(card.querySelectorAll("input"));focusIdx=l.indexOf(act)}
+  card.innerHTML="";
+  $("prog").textContent=(G.pos+1)+" / "+G.cards.length+" 人目";
+  var head=document.createElement("div"); head.className="card-head";
+  head.innerHTML='<div class="era"></div><div class="pname"></div>';
+  head.firstChild.textContent=p.era;
+  var nm=head.lastChild;
+  if(G.target!=="ach"){nm.appendChild(makeBlank(pi+":n",p.name))} else {nm.textContent=p.show}
+  card.appendChild(head);
+  var bi=0;
+  CATS.forEach(function(c){
+    var row=document.createElement("div"); row.className="row "+c[0];
+    var lab=document.createElement("span"); lab.className="lab"; lab.textContent=c[1]; row.appendChild(lab);
+    var txt=document.createElement("div"); txt.className="txt";
+    var lines=p[c[0]]||[];
+    if(!lines.length){txt.innerHTML='<span class="none">なし</span>'}
+    lines.forEach(function(line){
+      var re=/【([^】]+)】/g,last=0,m;
+      while((m=re.exec(line))){
+        txt.appendChild(document.createTextNode(line.slice(last,m.index)));
+        if(G.target!=="name"){txt.appendChild(makeBlank(pi+":"+(bi++),m[1]))}
+        else{var s=document.createElement("b");s.textContent=m[1].split("|")[0];txt.appendChild(s);bi++}
+        last=re.lastIndex;
+      }
+      txt.appendChild(document.createTextNode(line.slice(last)));
+    });
+    if(c[0]==="pol"&&p.polNote){var n=document.createElement("span");n.className="note";n.textContent="注：「"+p.polNote+"」";txt.appendChild(n)}
+    row.appendChild(txt); card.appendChild(row);
+  });
+  $("prevBtn").disabled=G.pos===0;
+  var last=G.pos===G.cards.length-1;
+  $("nextBtn").textContent=last?"おわり":"つぎ →";
+  if(focusIdx>=0){var l2=[].slice.call(card.querySelectorAll("input:not([disabled])")); if(l2.length&&document.activeElement===document.body){/* keep */}}
+}
+
+/* ===== 終了・ランキング ===== */
+function finish(){
+  clearInterval(G.timer);
+  var ms=Date.now()-G.start;
+  var recs=loadRec();
+  var me={t:Date.now(),mode:G.mode,target:G.target,score:G.score,total:G.total,ms:ms};
+  recs.push(me); if(recs.length>300)recs=recs.slice(-300); saveRec(recs);
+  $("play").classList.add("hide"); $("result").classList.remove("hide");
+  var head=$("resHead"), area=$("rankArea"); area.innerHTML="";
+  if(G.mode==="input"){
+    head.innerHTML='点数 <em>'+G.score+'</em> / '+G.total+'　時間 '+fmtTime(ms);
+    area.appendChild(rankTable(recs.filter(function(r){return r.mode==="input"&&r.target===G.target&&r.total===G.total}),me,
+      "ランキング（入力モード・"+TARGET_LABEL[G.target]+"）"));
+  }else{
+    head.innerHTML='時間 <em>'+fmtTime(ms)+'</em>';
+    area.appendChild(histTable(recs.filter(function(r){return r.mode==="tap"&&r.target===G.target}),me,
+      "これまでの時間（タップモード・"+TARGET_LABEL[G.target]+"）"));
+  }
+  window.scrollTo(0,0); celebrate();
+}
+function mk(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+function rankTable(list,me,cap){
+  list.sort(function(a,b){return b.score-a.score||a.ms-b.ms||a.t-b.t});
+  var t=mk("table",null,"rank"); t.appendChild(mk("caption",cap));
+  var hr=mk("tr"); ["順位","日時","点数","時間"].forEach(function(h){hr.appendChild(mk("th",h))}); t.appendChild(hr);
+  var shown=0, meShown=false;
+  list.forEach(function(r,i){
+    var isMe=r===me||(r.t===me.t&&r.ms===me.ms);
+    if(i>=10&&!isMe)return;
+    if(i>=10&&isMe&&shown>=10){var gap=mk("tr");var td=mk("td","…");td.colSpan=4;gap.appendChild(td);t.appendChild(gap)}
+    var tr=mk("tr",null,isMe?"me":"");
+    [(i+1)+"位",fmtDate(r.t),r.score+"/"+r.total,fmtTime(r.ms)].forEach(function(v){tr.appendChild(mk("td",v))});
+    t.appendChild(tr); shown++; if(isMe)meShown=true;
+  });
+  var w=document.createElement("div"); w.appendChild(t);
+  w.appendChild(mk("p","点数が高い順、同じ点数なら時間が短い順です。赤い行が、いまの記録です。","small"));
+  return w;
+}
+function histTable(list,me,cap){
+  list.sort(function(a,b){return b.t-a.t});
+  var t=mk("table",null,"rank"); t.appendChild(mk("caption",cap));
+  var hr=mk("tr"); ["日時","時間"].forEach(function(h){hr.appendChild(mk("th",h))}); t.appendChild(hr);
+  list.slice(0,10).forEach(function(r){
+    var tr=mk("tr",null,r.t===me.t?"me":"");
+    [fmtDate(r.t),fmtTime(r.ms)].forEach(function(v){tr.appendChild(mk("td",v))}); t.appendChild(tr);
+  });
+  var w=document.createElement("div"); w.appendChild(t);
+  w.appendChild(mk("p","タップモードは点数をつけないので、新しい順に並べています。","small"));
+  return w;
+}
+
+/* ===== お祝い ===== */
+var CF={raf:0};
+function celebrate(){
+  var cv=$("confetti"); cv.classList.remove("hide");
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ctx=cv.getContext("2d"); var W=cv.width=innerWidth, H=cv.height=innerHeight;
+  var cols=["#ff7aa8","#4aa8e8","#ffd400","#ff7aa8","#4aa8e8","#ffd400","#ffffff"];
+  var ps=[]; var N=reduce?0:220;
+  for(var i=0;i<N;i++){ps.push({x:Math.random()*W,y:-Math.random()*H*0.8,w:6+Math.random()*8,h:10+Math.random()*10,
+    c:cols[i%cols.length],vy:2+Math.random()*4,vx:-1.5+Math.random()*3,r:Math.random()*6.28,vr:-.2+Math.random()*.4})}
+  var t0=performance.now(); cancelAnimationFrame(CF.raf);
+  function step(now){
+    ctx.clearRect(0,0,W,H);
+    var alive=false;
+    ps.forEach(function(p){
+      p.x+=p.vx+Math.sin(p.y/40); p.y+=p.vy; p.r+=p.vr;
+      if(p.y<H+20)alive=true;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;
+      if(p.c==="#ffffff"){ctx.strokeStyle="#bbb";ctx.strokeRect(-p.w/2,-p.h/2,p.w,p.h)}
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+    });
+    if(alive&&now-t0<9000)CF.raf=requestAnimationFrame(step); else{ctx.clearRect(0,0,W,H);cv.classList.add("hide")}
+  }
+  CF.raf=requestAnimationFrame(step);
+}
+
+/* ===== ボタン ===== */
+$("goBtn").onclick=startGame;
+$("prevBtn").onclick=function(){if(G.pos>0){G.pos--;renderCard();window.scrollTo(0,0)}};
+$("nextBtn").onclick=function(){
+  if(G.pos<G.cards.length-1){G.pos++;renderCard();window.scrollTo(0,0)}
+  else if(confirm("おわりますか？"))finish();
+};
+$("endBtn").onclick=function(){if(confirm("ここで終了しますか？"))finish()};
+$("againBtn").onclick=function(){cancelAnimationFrame(CF.raf);$("confetti").classList.add("hide");$("result").classList.add("hide");$("start").classList.remove("hide");window.scrollTo(0,0)};
+</script>
+</body>
+</html>
