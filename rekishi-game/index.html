@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
-<title>時つなぎバトル</title>
+<title>歴史人物カードバトル</title>
 <style>
 /* 見た目の決まり
    ・色は時代の色（ERAS の color と bg。印刷用カードと同じ）が中心。それ以外は白・灰色・黒だけ
@@ -26,6 +26,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
 /* ---- タイトル ---- */
 #title{padding:24px 16px;overflow-y:auto;gap:20px}
+#title .back{align-self:flex-start;color:inherit;font-size:14px;padding:8px 4px;text-decoration:none}
 #title h1{margin:8px 0 0;font-size:28px;line-height:1.4;text-align:center}
 .box h2{font-size:16px;margin:0 0 8px;font-weight:700}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -225,7 +226,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <div id="app">
 
 <section id="title" class="screen on">
-  <h1>時つなぎバトル</h1>
+  <a class="back" href="../">← 一覧にもどる</a>
+  <h1>歴史人物カードバトル</h1>
   <div class="box"><h2>人物</h2><div class="opts" id="optSet"></div></div>
   <div class="box"><h2 id="rangeHead">どの時代まで？</h2><div class="ranges" id="optRange" role="radiogroup" aria-labelledby="rangeHead"></div></div>
   <div class="box"><h2>レベル</h2><div class="opts" id="optLevel"></div></div>
