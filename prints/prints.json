@@ -26,10 +26,16 @@
         "pages": 3
       },
       {
-        "title": "歴史人物カード（両面印刷）",
+        "title": "歴史人物カード 1〜24（両面印刷）",
         "file": "rekishi/jinbutsu-card.pdf",
         "download": "歴史人物カード_両面印刷.pdf",
         "pages": 12
+      },
+      {
+        "title": "歴史人物カード 25〜80（両面印刷）",
+        "file": "rekishi/jinbutsu-card-25-80.pdf",
+        "download": "歴史人物カード_両面印刷_25-80.pdf",
+        "pages": 28
       }
     ]
   }
