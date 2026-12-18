@@ -226,6 +226,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
 <section id="title" class="screen on">
   <h1>時つなぎバトル</h1>
+  <div class="box"><h2>人物</h2><div class="opts" id="optSet"></div></div>
   <div class="box"><h2 id="rangeHead">どの時代まで？</h2><div class="ranges" id="optRange" role="radiogroup" aria-labelledby="rangeHead"></div></div>
   <div class="box"><h2>レベル</h2><div class="opts" id="optLevel"></div></div>
   <button class="main" id="btnStart" style="font-size:19px;padding:16px">バトル開始</button>
@@ -482,6 +483,19 @@ const PEOPLE=[
    back:[["立場","連合国軍の最高司令官"],["1945年","厚木飛行場に着き占領を始める"],["改革","農地改革など民主化"],["1951年","朝鮮戦争をめぐり解任"]]}
 ];
 
+/* 人物のしぼりこみ。ids は名前で書く（PEOPLE の name と同じ）。新しいセットはここに足す */
+const MEXT42=["卑弥呼","聖徳太子","小野妹子","中大兄皇子","中臣鎌足","聖武天皇","行基","鑑真","藤原道長","紫式部","清少納言","平清盛","源頼朝","源義経","北条時宗","足利義満","足利義政","雪舟","ザビエル","織田信長","豊臣秀吉","徳川家康","徳川家光","近松門左衛門","歌川広重","本居宣長","杉田玄白","伊能忠敬","ペリー","勝海舟","西郷隆盛","大久保利通","木戸孝允","明治天皇","福沢諭吉","大隈重信","板垣退助","伊藤博文","陸奥宗光","東郷平八郎","小村寿太郎","野口英世"]; // 小学校学習指導要領（社会）が例にあげる42人
+const CORE18=["聖徳太子","中大兄皇子","聖武天皇","藤原道長","平清盛","源頼朝","北条時宗","足利義満","足利義政","織田信長","豊臣秀吉","徳川家康","徳川家光","ペリー","西郷隆盛","板垣退助","伊藤博文","マッカーサー"];
+const PERSON_SETS=[
+  {id:"all",name:"全員",desc:"すべての人物"},
+  {id:"mext42",name:"重要人物",desc:"学習指導要領の42人",names:MEXT42},
+  {id:"core18",name:"最重要",desc:"最重要人物18人（早見表）",names:CORE18}
+];
+PERSON_SETS.forEach(t=>{if(t.names){t.ids=t.names.map(n=>{const p=PEOPLE.find(p=>p.name===n);if(!p)console.warn("人物セットに名前がない:",n);return p&&p.id}).filter(Boolean)}});
+const inSet=(p,setId)=>{const t=PERSON_SETS.find(t=>t.id===setId);return !t||!t.ids||t.ids.includes(p.id)};
+const MIN_POOL=8; // しぼりこんだとき、これより人数が少ない範囲は選べない
+const poolOf=(range,setId)=>PEOPLE.filter(p=>eraIdx(p.era)<=eraIdx(range)&&inSet(p,setId));
+
 const LINKS=[
   {id:"shishou",name:"師匠と弟子",members:["kitasato","noguchi"],extra:true,
    reason:"野口英世は、北里柴三郎の研究所ではたらいて細菌学を学んだ。2人とも伝染病とたたかった学者。"},
@@ -713,7 +727,10 @@ const imgOf=p=>(window.IMG||{})[p.no]||"";
 const porOf=p=>(window.POR||{})[p.no]||""; // 肖像画（レベル3で使う。公開してよいライセンスが確認できたものだけ）
 const names=ids=>ids.map(i=>P(i).name);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-let rangeId=MIN_RANGE, level=0, S=null;
+let rangeId=MIN_RANGE, level=0, S=null, setId="all";
+const SET_KEY="tokitsunagi.set";
+try{const v=localStorage.getItem(SET_KEY);if(PERSON_SETS.some(t=>t.id===v))setId=v}catch(e){}
+const rangeOKSet=id=>rangeOK(id)&&(setId==="all"||poolOf(id,setId).length>=MIN_POOL);
 const rangeOK=id=>RANGES.includes(id)&&PEOPLE.some(p=>p.era===id);
 const RANGE_KEY="tokitsunagi.range"; // 最後に選んだ範囲（端末に保存。保存できなくてもゲームは動く）
 try{const v=localStorage.getItem(RANGE_KEY);if(rangeOK(v))rangeId=v}catch(e){}
@@ -728,9 +745,16 @@ const found={
 
 /* ---- タイトル ---- */
 function buildTitle(){
+  if(!rangeOKSet(rangeId)){const f=RANGES.find(rangeOKSet);if(f)rangeId=f}
+  const st=$("optSet"); st.innerHTML="";
+  PERSON_SETS.forEach(t=>{
+    const b=document.createElement("button"); b.type="button"; b.className=t.id===setId?"sel":"";
+    b.innerHTML=`${t.name}<small>${t.desc}</small>`;
+    b.onclick=()=>{setId=t.id;try{localStorage.setItem(SET_KEY,t.id)}catch(e){} SND.play("sel");buildTitle()}; st.appendChild(b);
+  });
   const r=$("optRange"); r.innerHTML="";
   RANGES.forEach(id=>{
-    const e=eraOf(id), ok=rangeOK(id), n=PEOPLE.filter(p=>eraIdx(p.era)<=eraIdx(id)).length;
+    const e=eraOf(id), ok=rangeOKSet(id), n=poolOf(id,setId).length;
     const b=document.createElement("button"); b.type="button"; b.className="rg"; b.disabled=!ok;
     b.setAttribute("role","radio"); b.setAttribute("aria-checked",String(id===rangeId)); b.setAttribute("aria-label",`${e.name}まで、${ok?n+"人":"カードがまだない"}`);
     b.style.setProperty("--c",e.color); b.style.setProperty("--cb",e.bg);
@@ -891,7 +915,7 @@ const shogunCount={
 
 /* ---- 試合 ---- */
 function setupGame(){ // 画面にかかわらない準備（シミュレーションからも使う）
-  const pool=PEOPLE.filter(p=>eraIdx(p.era)<=eraIdx(rangeId)).map(p=>p.id);
+  const pool=poolOf(rangeId,setId).map(p=>p.id);
   S={pool,range:rangeId,lv:CFG.levels[level],deck:shuffle(pool.slice()),discard:[],hand:[],cpuHand:[],foe:null,sel:[],
      handSize:Math.min(CFG.hand,pool.length>>1),hp:CFG.life,cpu:CFG.life,prog:0,paused:false,over:false,round:0,
      found:new Set(),hint:[],noLink:false,t0:performance.now(),last:performance.now(),plays:0,k:dealK[rangeId]||CFG.deal.k0};
