@@ -84,6 +84,19 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .mg a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 .mg a:hover{color:var(--accent-hover)}
 
+/* 更新の記録：いちばん下。新しい順。最初は5件だけ見せる */
+.updates{margin-top:56px}
+.updates[hidden]{display:none}
+.up-list{gap:0;border-top:1px solid var(--line)}
+.up-list li{padding:12px 0;border-bottom:1px solid var(--line)}
+.up-date{display:block;font-weight:700;color:var(--text-sub);font-size:16px}
+.up-text{display:block;overflow-wrap:anywhere}
+.updates details{margin-top:16px}
+.updates summary{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;border:1px solid var(--accent);border-radius:8px;color:var(--accent);font-weight:700;cursor:pointer}
+.updates summary:hover{background:var(--accent-bg);color:var(--accent-hover)}
+.updates summary:focus-visible{outline:4px solid #000;outline-offset:2px;box-shadow:0 0 0 2px var(--focus)}
+.updates details[open] summary{margin-bottom:8px}
+.updates details .up-list{border-top:0}
 .note{margin:40px 0 0;padding:16px 20px;border:1px solid var(--line);border-radius:8px}
 footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--text-sub)}
 rt{font-size:.6em;letter-spacing:0}
@@ -107,6 +120,7 @@ rt{font-size:.6em;letter-spacing:0}
       <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSf-X8rGRtlAz3l_pJ9U_UHIjfp--6BKJ94fB16nitJo3DYPPg/viewform?embedded=true" title="お問い合わせフォーム" loading="lazy">読み込んでいます…</iframe>
       <p class="ct-alt"><a href="https://docs.google.com/forms/d/e/1FAIpQLSf-X8rGRtlAz3l_pJ9U_UHIjfp--6BKJ94fB16nitJo3DYPPg/viewform" target="_blank" rel="noopener">フォームが表示されないときは、こちらから開く（新しいタブ）</a></p>
     </section>
+    <section id="updates" class="updates" aria-labelledby="up-title" hidden></section>
   </main>
   <footer id="foot"></footer>
 </div>
@@ -147,8 +161,21 @@ function show(data) {
     </section>`).join("") +
     (sections.some(s => s.items.some(it => it.kind === "print"))
       ? `<p class="note">プリントは、家で<ruby>印刷<rp>(</rp><rt>いんさつ</rt><rp>)</rp></ruby>して使えます。</p>` : "");
+  showLog(data.log);
   const d = day(data.updated);
   if (d) document.getElementById("foot").innerHTML = `<ruby>更新<rp>(</rp><rt>こうしん</rt><rp>)</rp></ruby>した日：${d}`;
+}
+
+// 更新の記録（resources.json の log。新しい順）。最初は5件、のこりは「ふるい記録」で開く
+function showLog(log) {
+  const items = (Array.isArray(log) ? log : []).filter(x => x && x.text);
+  const box = document.getElementById("updates");
+  if (!items.length) { box.hidden = true; return; }
+  const li = x => `<li><span class="up-date">${text(day(x.date))}</span><span class="up-text">${text(x.text)}</span></li>`;
+  const first = items.slice(0, 5), rest = items.slice(5);
+  box.innerHTML = `<h2 id="up-title">更新の記録</h2><ul class="up-list">${first.map(li).join("")}</ul>` +
+    (rest.length ? `<details><summary>ふるい記録を見る（${rest.length}件）</summary><ul class="up-list">${rest.map(li).join("")}</ul></details>` : "");
+  box.hidden = false;
 }
 
 fetch("resources.json", {cache: "no-cache"})
