@@ -754,11 +754,11 @@ function buildTitle(){
   });
   const r=$("optRange"); r.innerHTML="";
   RANGES.forEach(id=>{
-    const e=eraOf(id), ok=rangeOKSet(id), n=poolOf(id,setId).length;
+    const e=eraOf(id), ok=rangeOKSet(id), n=poolOf(id,setId).length, why=rangeOK(id)?"人数がたりない":"カードがまだない";
     const b=document.createElement("button"); b.type="button"; b.className="rg"; b.disabled=!ok;
-    b.setAttribute("role","radio"); b.setAttribute("aria-checked",String(id===rangeId)); b.setAttribute("aria-label",`${e.name}まで、${ok?n+"人":"カードがまだない"}`);
+    b.setAttribute("role","radio"); b.setAttribute("aria-checked",String(id===rangeId)); b.setAttribute("aria-label",`${e.name}まで、${ok?n+"人":why}`);
     b.style.setProperty("--c",e.color); b.style.setProperty("--cb",e.bg);
-    b.innerHTML=`<span class="dot"></span><b>${e.name}まで</b><small>${ok?n+"人":"カードがまだない"}</small>`;
+    b.innerHTML=`<span class="dot"></span><b>${e.name}まで</b><small>${ok?n+"人":why}</small>`;
     b.onclick=()=>{rangeId=id;try{localStorage.setItem(RANGE_KEY,id)}catch(e){} SND.play("sel");buildTitle();$("optRange").querySelector(`[aria-checked="true"]`).focus()};
     r.appendChild(b);
   });
